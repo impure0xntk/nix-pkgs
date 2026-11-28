@@ -20,6 +20,7 @@ let
 
       # nixpkgs-multiverse: access every nixpkgs revision's packages via pkgs.multiverse
       multiverse = inputs.nix-multiverse.lib.mkMultiverse {
+        inherit system;
         config.allowUnfree = true;
       };
 
