@@ -8,8 +8,8 @@ let
     src = pkgs.fetchFromGitHub {
       owner = "impure0xntk";
       repo = "vscode-codespell-extension";
-      rev = "c1dbc636ffa77991d1060bba996eb53b40c7cc02";
-      hash = "sha256-ilfTaDBeJPU++MvlM3vL8qropjeSaFuxX/LhWNrpFJo=";
+      rev = "42f17944afa7fbf663bbb060d195705126f978f0";
+      hash = "sha256-SOdaEgWjNdmI9cQQL+pP9YDiDlWwS32ow5Mks61xekU=";
     };
     nativeBuildInputs = with pkgs; [
       nodejs
@@ -56,6 +56,8 @@ pkgs.vscode-utils.buildVscodeExtension (finalAttrs: rec {
   vscodeExtPublisher = "impure0xntk";
   vscodeExtName = pname;
   vscodeExtUniqueId = "${vscodeExtPublisher}.${vscodeExtName}";
+
+  nativeBuildInputs = with pkgs; [ unzip ];
 
   unpackPhase = ''
     runHook preUnpack
