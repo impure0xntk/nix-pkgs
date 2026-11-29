@@ -87,11 +87,11 @@
     },
     "nix-multiverse": {
       "locked": {
-        "lastModified": 1795306312,
-        "narHash": "sha256-h9PovMmNg0PbMhqLQngodlbqiWbBUdx6cbBBS7UsS1g=",
+        "lastModified": 1795908769,
+        "narHash": "sha256-w6olscQPBLW5nL0sSXRNcMiJIbDQlFOnduqfweLy58Y=",
         "owner": "fzakaria",
         "repo": "nixpkgs-multiverse",
-        "rev": "e667ced20d0b06493b66f8bbbec4cc52ee995b81",
+        "rev": "9fc567f9c266f3bec4f567616acd945ce860daab",
         "type": "github"
       },
       "original": {
@@ -102,27 +102,27 @@
     },
     "nixpkgs": {
       "locked": {
-        "lastModified": 1795452611,
-        "narHash": "sha256-rAqtmup2bRYwiWKeL2XDYPTXcB4slGrapuoEA2miidI=",
+        "lastModified": 1795948494,
+        "narHash": "sha256-9sFkn0E6fyHVDyBOeYKN7qEGBFzTsbVG9INgh7MiDnM=",
         "owner": "Nixos",
         "repo": "nixpkgs",
-        "rev": "31d9bc686f831999d7816a5f2b33b12ea1a162ed",
+        "rev": "4d50d69dbfacd5f2d8070cffd33d7cbbccb9cdfd",
         "type": "github"
       },
       "original": {
         "owner": "Nixos",
-        "ref": "release-26.05",
+        "ref": "release-26.11",
         "repo": "nixpkgs",
         "type": "github"
       }
     },
     "nixpkgs-unstable": {
       "locked": {
-        "lastModified": 1795371335,
-        "narHash": "sha256-oa2P5WZer1A4wuhatl92JyHHEjrrOdIyuvTuI5LUi9Q=",
+        "lastModified": 1795897506,
+        "narHash": "sha256-8omOVUM/+vAkYC4l6/ahB3tEN8S4+nAvGnVrnP8Dw+Q=",
         "owner": "Nixos",
         "repo": "nixpkgs",
-        "rev": "619c39f6eac5d1ed6b8f073a9414baf7034b2356",
+        "rev": "9de57ddbd4f8f6001f08020a2db0187e2e499888",
         "type": "github"
       },
       "original": {
@@ -295,11 +295,11 @@
         "rust-overlay": "rust-overlay"
       },
       "locked": {
-        "lastModified": 1795434947,
-        "narHash": "sha256-5DIx+DkOYj7K4PmzJp816xWp0Uw299S5KjO0yNJvGZQ=",
+        "lastModified": 1795526505,
+        "narHash": "sha256-g+C/is+XexDvy1BwbvYgo5hMr+pSrN0q09EU/TLbB8o=",
         "owner": "SwornSystems",
         "repo": "nix-zed-extensions",
-        "rev": "174e3c8db102500e006538331fba46d3fc45b543",
+        "rev": "0ca9e9c917b649b074080fec0247c00ee77dd3cd",
         "type": "github"
       },
       "original": {
