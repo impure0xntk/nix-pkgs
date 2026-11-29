@@ -54,7 +54,6 @@ EOF
   libice = null;
   gtk2-x11 = null;
   gtk3-x11 = null;
-  lua.pkgs.isLuaJIT = false;
   waylandSupport = false;
 }).customize {
   name = "vim-tiny-customized";
