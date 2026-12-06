@@ -13,8 +13,8 @@ let
   src = pkgs.fetchFromGitHub {
     owner = "impure0xntk";
     repo = "LiteLLM-Guardrail-Secret-Mask";
-    rev = "d5db945a5f8a41ec6f581b2530ca620ebc56949a"; # main @ 2026-12-06
-    hash = "sha256-2ZABgyNGaFDtg0XrE5emtZmuyg24nnTbzD0aL5+prBU=";
+    rev = "605a881af1945a2f720976ae51ad6c02b9dda130"; # main @ 2026-12-06
+    hash = "sha256-tsu/6ZMXF9ZkxJmjoouNMUjHIwEQ3J4S2iNr7nktl3o=";
   };
   # Matches the interpreter the litellm unit runs (pkgs.unstable.python3): the
   # guardrail resolved through PYTHONPATH has to be importable by that
