@@ -72,7 +72,7 @@ rustPlatform.buildRustPackage (finalAttrs: {
   # (un)mount, so neither is reachable from the closure without an explicit PATH.
   postFixup = ''
     wrapProgram $out/bin/mcpfs-fusefs \
-      --prefix PATH : ${lib.makeBinPath [ pkgs.unstable.fuse3 pkgs.unstable.bash ]}
+      --prefix PATH : ${lib.makeBinPath [ pkgs.unstable.bash ]}
   '';
 
   passthru.updateScript = nix-update-script { };
