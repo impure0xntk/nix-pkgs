@@ -1,6 +1,10 @@
-{ pkgs,
-  jdk ? pkgs.zulu8,
-  ... }:
+# callPackage auto-supplies nixpkgs' `jdk` (current OpenJDK, no tools.jar),
+# so the jdk8 requirement must reference pkgs.zulu8 directly, not a
+# defaulted `jdk` argument.
+{ pkgs, ... }:
+let
+  jdk = pkgs.zulu8;
+in
 pkgs.stdenv.mkDerivation rec {
   pname = "umlgraph";
   version = "5.7_2.32";

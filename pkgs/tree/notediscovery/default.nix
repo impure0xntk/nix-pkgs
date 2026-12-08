@@ -18,12 +18,32 @@ let
   # The web UI pulls its browser libraries from CDNs at runtime upstream.
   # Vendoring them keeps the closure self-contained: without this the first
   # start would try to write downloads into the read-only store.
+  # Upstream's tailwindcss CDN (cdn.tailwindcss.com/3.4.17) no longer answers,
+  # and no other CDN serves that build, so fetch just that one file (plus its
+  # licence) from an archived copy whose hash matches vendor_lock.json.
+  # vendor_assets.py skips files already present with a matching lock hash
+  # and only fetches its licence when one is missing, so seeding these two
+  # lets the upstream script fill in everything else.
+  tailwindcssScript = pkgs.fetchurl {
+    # cdn.tailwindcss.com/3.4.17 removed; Wayback capture hashes to the lock.
+    url = "https://web.archive.org/web/20250728170004id_/https://cdn.tailwindcss.com/3.4.17";
+    hash = "sha256-F26JRmGqnNyaXLpscgBEy797i9gNHJoUKnwksbbFDRU=";
+  };
+
+  tailwindcssLicense = pkgs.fetchurl {
+    url = "https://raw.githubusercontent.com/tailwindlabs/tailwindcss/v3.4.17/LICENSE";
+    hash = "sha256-YOC2jA81wHju86XSlBnQsD/4TsHfnD+dbjmlGaWueYU=";
+  };
+
   frontendVendor = pkgs.runCommand "notediscovery-vendor-${version}" {
     nativeBuildInputs = [ python ];
     outputHashMode = "recursive";
     outputHashAlgo = "sha256";
     outputHash = "sha256-+1R0NXZ4kgVuDAN8gN6djFT2XW60tdFXe+h7SlIWqEU=";
   } ''
+    mkdir -p $out/tailwindcss
+    cp ${tailwindcssScript} $out/tailwindcss/tailwind.min.js
+    cp ${tailwindcssLicense} $out/tailwindcss/LICENSE
     python ${src}/scripts/vendor_assets.py --dest $out
   '';
 

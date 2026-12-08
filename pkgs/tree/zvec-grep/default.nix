@@ -22,7 +22,7 @@ pkgs.unstable.rustPlatform.buildRustPackage {
   inherit version src;
   sourceRoot = "source/rust";
   cargoBuildFlags = [ "-p" "zg" ];
-  cargoHash = "sha256-74C/wZ0n49Li+KykvVLklj/yCxPkwb8YNBrfnUKw54k=";
+  cargoHash = "sha256-lkENxWtaNe3BeOKPjfpG0Qtd2aI+8tCVtfCHnNGmeUo=";
   doCheck = false;
 
   nativeBuildInputs = with pkgs.unstable; [
@@ -38,7 +38,12 @@ pkgs.unstable.rustPlatform.buildRustPackage {
     libclang
   ];
 
+  buildInputs = with pkgs.unstable; [
+    sqlite
+  ];
+
   preBuild = ''
+    unset AWS_LC_SYS_USE_SYSTEM
     mkdir -p $TMPDIR/zvec-lib
     tar -xzf ${zvecPrebuilt} -C $TMPDIR/zvec-lib
     export ZVEC_LIB_DIR=$TMPDIR/zvec-lib

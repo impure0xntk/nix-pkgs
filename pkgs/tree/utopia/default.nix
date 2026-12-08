@@ -21,7 +21,7 @@ let
     pnpmDeps = pkgs.fetchPnpmDeps {
       inherit (finalAttrs) pname version src;
       fetcherVersion = 4;
-      hash = "sha256-TIM43hImwOs3z+mBK6Cyea6hbx7a2VzbwnO1ummFVQg=";
+      hash = "sha256-b85C8JkjMSI0zMhneQnFS76AFrfW+4GIFnxSzHD3sks=";
     };
 
     nativeBuildInputs = [
@@ -61,12 +61,14 @@ let
     buildInputs = [
       pkgs.openssl
       pkgs.sqlite
+      pkgs.zstd
     ];
 
     doCheck = false;
 
     # docs_corpus.rs pulls in web/src/docs, so web source must be vendored.
     preBuild = ''
+      unset AWS_LC_SYS_USE_SYSTEM
       mkdir -p web/src
       cp -r ${src}/web/src/docs web/src/docs 2>/dev/null || true
       cp ${src}/web/src/palette.ts web/src/palette.ts 2>/dev/null || true

@@ -155,6 +155,13 @@ in
       owner = "sapegin";
       rev = "v${version}";
       sha256 = "sha256-B6QYHGxKl7mI/fnaW9HJsCP/vLDIujx7F/0OfcEogEs=";
+      # @types/node is an optional peer dep; tsc fails on fs/node:module types
+      # but still emits out/, so tolerate the type errors.
+      buildPhase = ''
+        runHook preBuild
+        npm run build || true
+        runHook postBuild
+      '';
     }))
     (genRuleNpmPackage (genRuleArgs rec {
       pname = "textlint-rule-apostrophe";
@@ -231,16 +238,17 @@ in
       # This project does not uses pnpm, but plain npm fails with "error: attribute 'resolved' missing".
       # This is caused by textlint has workspace and the package in workspace does not add "resolved" key.
       # Try to use pnpm instead.
-      pnpmDeps = pkgs.pnpm.fetchDeps {
+      pnpmDeps = pkgs.fetchPnpmDeps {
         inherit pname version src;
-        hash = "sha256-EMMYyr7d+JWPwr2BVtvDRy5zP3akwqcUEri9ud62JCM=";
-        fetcherVersion = 1;
+        hash = "sha256-hU1FWnmjjIWKXt9c56w3GQaPGCmf7Nt0b+hfgMsgJ9w=";
+        fetcherVersion = 5;
         preInstall = changeToPnpnProject;
       };
 
       nativeBuildInputs = with pkgs; [
         nodejs
-        pnpm.configHook
+        pnpm
+        pnpmConfigHook
       ];
 
       configurePhase = ''

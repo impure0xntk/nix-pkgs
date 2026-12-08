@@ -7,7 +7,8 @@
 }).overrideAttrs (old: rec {
   version = "25";
   src = pkgs.fetchurl {
-    url = "mirror://apache/netbeans/netbeans/${version}/netbeans-${version}-bin.zip";
+    # 25 is only on archive.apache.org now (removed from the mirror network)
+    url = "https://archive.apache.org/dist/netbeans/netbeans/${version}/netbeans-${version}-bin.zip";
     hash = "sha256-Pq9QIIzHG1i+3zF5n+yUI10ooDicqINAYAY/THBexs4=";
   };
 })

@@ -1,6 +1,10 @@
 { pkgs,
-  jdk,
   ... }:
+# callPackage auto-supplies nixpkgs' `jdk` (current OpenJDK, no tools.jar),
+# so the jdk8 requirement must reference pkgs.zulu8 directly.
+let
+  jdk = pkgs.zulu8;
+in
 pkgs.stdenv.mkDerivation rec {
   pname = "byteman";
   version = "4.0.22";
@@ -88,5 +92,4 @@ pkgs.stdenv.mkDerivation rec {
 # IF true
 # DO traceln("invoke before test.println")
 # ENDRULE
-
 

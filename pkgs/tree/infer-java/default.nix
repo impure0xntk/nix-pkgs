@@ -11,9 +11,9 @@ pkgs.infer.overrideAttrs (prev: {
     pkgs.makeWrapper
   ];
   postFixup = ''
-    mv $out/bin $out/share
+    mv $out/bin $out/share/bin
     mkdir -p $out/bin
-    makeWrapper $out/share/infer $out/bin/infer \
+    makeWrapper $out/share/bin/infer $out/bin/infer \
       --add-flags "--java-version=${javaVersionMajor}"
   '';
 })

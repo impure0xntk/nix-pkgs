@@ -7,6 +7,26 @@
   ...
 }:
 let
+  javaPackagesOverlay = import ./java-packages.nix;
+
+  pythonOverlay = (
+    import ./python-packages {
+      uv2nix = inputs.uv2nix;
+      pyproject-nix = inputs.pyproject-nix;
+      pyproject-build-systems = inputs.pyproject-build-systems;
+    }
+  );
+
+  # Compose the helper overlays as real overlays so their attributes land on
+  # the fixpoint (`final`). A shallow `final // ...` merge would only exist
+  # inside this overlay, leaving `final.callPackage` unable to supply them.
+  composedOverlays = lib.composeManyExtensions [
+    javaPackagesOverlay
+    pythonOverlay
+    inputs.bun2nix.overlays.default
+    inputs.zed-extensions.overlays.default
+  ];
+
   myOverlay =
     final: prev:
     let
@@ -24,27 +44,12 @@ let
         config.allowUnfree = true;
       };
 
-      javaPkgs = (import ./java-packages.nix) final prev;
-
-      pythonOverlayFunc = (
-        import ./python-packages {
-          uv2nix = inputs.uv2nix;
-          pyproject-nix = inputs.pyproject-nix;
-          pyproject-build-systems = inputs.pyproject-build-systems;
-        }
-      );
-      pythonOverlayResult = pythonOverlayFunc final prev;
-
-      bun2nixOverlayResult = inputs.bun2nix.overlays.default final prev;
-
-      zedOverlayResult = inputs.zed-extensions.overlays.default final prev;
-
-      pkgsWithOverlays = final // javaPkgs // pythonOverlayResult // bun2nixOverlayResult // zedOverlayResult;
-
+      # `final` here already contains the composed helper attributes, since
+      # composedOverlays wraps myOverlay in the flake output below.
       my = (import pkgsPath {
         inherit lib prev;
-        pkgs = pkgsWithOverlays;
-        uvPkgs = pkgsWithOverlays;
+        pkgs = final;
+        uvPkgs = final;
       }) // {
         multiverse = multiverse;
       };
@@ -55,4 +60,7 @@ let
       multiverse = multiverse;
     };
 in
-myOverlay
+# The helper overlays must run outside myOverlay so that `final` inside it
+# is the fixpoint including them; wrapping with composeManyExtensions
+# achieves that without a shallow merge.
+lib.composeManyExtensions [ composedOverlays myOverlay ]

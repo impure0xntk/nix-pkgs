@@ -33,7 +33,8 @@
       url = "github:fzakaria/nixpkgs-multiverse";
     };
 
-    zed-extensions = { # For buildZed...Packages only
+    zed-extensions = {
+      # For buildZed...Packages only
       url = "github:SwornSystems/nix-zed-extensions";
       inputs.nixpkgs.follows = "nixpkgs";
     };
@@ -58,32 +59,51 @@
     }@inputs:
     let
       pkgsPath = ./pkgs;
-      systems = [ "x86_64-linux" "aarch64-linux" ];
+      systems = [
+        "x86_64-linux"
+        "aarch64-linux"
+      ];
 
-      mkSystemOutputs = system:
+      mkSystemOutputs =
+        system:
         let
           lib = nix-lib.lib.${system};
 
           myOverlays = import ./overlays {
-            inherit inputs system pkgsPath lib;
+            inherit
+              inputs
+              system
+              pkgsPath
+              lib
+              ;
           };
 
           myPkgs = import nixpkgs {
             inherit system;
-            config.allowUnfree = true;
+            config = {
+              allowUnfree = true;
+              # fastmcp-slim is broken upstream in this nixpkgs, but fastmcp
+              # (and its dependents) still evaluate; warn instead of refusing
+              # so the auto-scanned checks cover every tree package.
+              problems.handlers.fastmcp-slim.broken = "warn";
+              # zulu8 (required by umlgraph/byteman) transitively evaluates
+              # gtk2, which is broken in 26.11; warn instead of refusing.
+              problems.handlers."gtk+".broken = "warn";
+            };
             overlays = [ myOverlays ];
           };
         in
         {
           overlays = myOverlays;
-          checks.pkgs-test = import ./tests {
+          checks = import ./tests {
             inherit lib;
             pkgs = myPkgs;
           };
         };
 
       systemOutputs = nixpkgs.lib.genAttrs systems mkSystemOutputs;
-    in {
+    in
+    {
       overlays = nixpkgs.lib.genAttrs systems (system: systemOutputs.${system}.overlays);
 
       checks = nixpkgs.lib.genAttrs systems (system: systemOutputs.${system}.checks);

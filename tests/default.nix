@@ -1,14 +1,23 @@
-{ pkgs, lib, }:
+{ pkgs, lib }:
 
 let
-  packages = with pkgs.my; [
-    cspell-dict-cspell-bundle
-  ];
+  # Every package under pkgs/tree with a default.nix becomes a flake check,
+  # so adding a directory there is enough to get it evaluated and built.
+  names = map baseNameOf (lib.my.listDefaultNixDirs { path = ../pkgs/tree; });
+
+  isCheckable =
+    name:
+    let
+      pkg = pkgs.my.${name};
+      meta = pkg.meta or { };
+    in
+    lib.isDerivation pkg
+    && lib.meta.availableOn pkgs.stdenv.hostPlatform.system meta
+    && !(meta.broken or false);
 in
-pkgs.runCommand "overlay-test" {
-  nativeBuildInputs = [ pkgs.coreutils ];
-} ''
-  set -x
-  ${lib.concatMapStringsSep "\n" (p: ''echo "${p}" >> $out'') packages}
-  set +x
-''
+lib.listToAttrs (
+  map (name: {
+    inherit name;
+    value = pkgs.my.${name};
+  }) (lib.filter isCheckable names)
+)

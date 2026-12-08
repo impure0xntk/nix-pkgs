@@ -51,6 +51,8 @@ pkgs.vscode-utils.buildVscodeExtension (finalAttrs: rec {
   vscodeExtName = pname;
   vscodeExtUniqueId = "${vscodeExtPublisher}.${vscodeExtName}";
 
+  nativeBuildInputs = with pkgs; [ unzip ];
+
   unpackPhase = ''
     runHook preUnpack
 

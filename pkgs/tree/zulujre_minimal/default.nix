@@ -6,8 +6,8 @@ in
 (pkgs.jre_minimal.override {
   jdk = zulujdk;
   }).overrideAttrs (old: {
-    # for patch binary
-    nativeBuildInputs = zulujdk.nativeBuildInputs; # for wrapprogram
+    # for patch binary and jlink (jre_minimal buildPhase calls jlink)
+    nativeBuildInputs = zulujdk.nativeBuildInputs ++ [ zulujdk ]; # for wrapprogram
     preFixup = zulujdk.preFixup;
     postFixup = zulujdk.postFixup;
   })
