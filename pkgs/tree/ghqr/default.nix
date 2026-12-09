@@ -8,7 +8,7 @@
 
 pkgs.unstable.buildGoModule (finalAttrs: {
   pname = "ghqr";
-  version = "0.7.0";
+  version = "0.7.1";
   __structuredAttrs = true;
 
   src = fetchFromGitHub {

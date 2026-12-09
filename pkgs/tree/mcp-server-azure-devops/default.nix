@@ -5,7 +5,7 @@
 }:
 pkgs.buildNpmPackage rec {
   pname = "mcp-server-azure-devops";
-  version = "2.11.0";
+  version = "2.11.1";
   src = pkgs.fetchFromGitHub {
     owner = "microsoft";
     repo = "azure-devops-mcp";

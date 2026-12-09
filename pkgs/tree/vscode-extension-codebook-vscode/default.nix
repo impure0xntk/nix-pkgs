@@ -1,7 +1,7 @@
 # To pin bun.nix, use specific version: not pkgs.unstable.codebook.version
 {pkgs, lib, ...}:
 let
-  version = "0.3.40";
+  version = "0.4.1";
   src = pkgs.fetchFromGitHub {
     owner = "blopker";
     repo = "codebook";

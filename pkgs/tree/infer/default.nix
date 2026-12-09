@@ -2,7 +2,7 @@
 { pkgs, ... }:
 pkgs.stdenv.mkDerivation rec {
   pname   = "infer";
-  version = "1.2.0";
+  version = "1.3.0";
 
   src = pkgs.fetchzip {
     url = "https://github.com/facebook/infer/releases/download/v${version}/infer-linux-x86_64-v${version}.tar.xz";

@@ -6,7 +6,7 @@ pkgs.stdenv.mkDerivation rec {
 
   src = pkgs.fetchurl {
     url = "https://raw.githubusercontent.com/vishnubob/wait-for-it/master/wait-for-it.sh";
-    sha256 = "1mi5l4vvg7a1yqb4wbassk95nh3yihf1aqygbr2yfl8yvqw4z85p";
+    hash = "sha256-t6BPON4eUedFXs9jFRyMfkBb0tRaLU4W9kGdtzehJdY=";
   };
 
   buildInputs = with pkgs; [

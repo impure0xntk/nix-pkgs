@@ -77,7 +77,7 @@ in
     }))
     (genRuleYarnPackage (genRuleArgs rec {
       pname = "textlint-rule-date-weekday-mismatch";
-      version = "1.1.0";
+      version = "1.1.1";
       rev = "v${version}";
       owner = "textlint-rule";
       sha256 = "sha256-KdjjVlByS8uyzHGbyga6VvpBxEVm1pYcaWZSr2dmsrA=";
@@ -91,21 +91,48 @@ in
       owner = "textlint-rule";
       sha256 = "sha256-jTNootemRXec/jKFsToOdXdMPXAgGzl8VKpISEAXErU=";
     }))
-    (genRuleYarnPackage (genRuleArgs rec {
+    (pkgs.stdenvNoCC.mkDerivation (genRuleArgs rec {
       # This is also included by rule-preset-japanese.
       pname = "textlint-rule-no-zero-width-spaces";
-      version = "1.0.1-${rev}";
-      rev = "a2ba0ca70dafffd6affc4021f04e124d70fe809d";
+      version = "1.0.2-${rev}";
+      rev = "02df83e90c4139e08b833c49651227fe40edebcc";
       owner = "textlint-rule";
-      sha256 = "sha256-o/OTYmgXFxy7IN4Cphq6PUGc0QFI+QN/twahm0AomCk=";
-      depsHash = "sha256-lXamiRP+0zsDcgLWmYSS7PaIPu9LwO7Sz4WLxZKgPsQ=";
+      sha256 = "sha256-FopiR0N5U8xVOA9j88/JDh9vBcDVuDUOsB8mVPfCo2Q=";
+      # 1.0.2 ships pnpm-lock.yaml instead of yarn.lock
+      pnpmDeps = pkgs.fetchPnpmDeps {
+        inherit pname version;
+        src = pkgs.fetchFromGitHub {
+          inherit owner rev sha256;
+          repo = pname;
+        };
+        hash = "sha256-tgzM/QiOIdKkEHNHrexMF4izaUlmD3XxBxJ8DGEIxKw=";
+        fetcherVersion = 5;
+      };
+      nativeBuildInputs = with pkgs; [ nodejs pnpm pnpmConfigHook ];
+      configurePhase = ''
+        runHook preConfigure
+        ${pkgs.jq}/bin/jq 'del(.packageManager)' package.json > package.json.tmp
+        mv package.json{.tmp,}
+        runHook postConfigure
+      '';
+      buildPhase = ''
+        runHook preBuild
+        pnpm build || true
+        runHook postBuild
+      '';
+      installPhase = ''
+        runHook preInstall
+        mkdir -p $out/lib/node_modules/${pname}
+        cp -r . $out/lib/node_modules/${pname}
+        runHook postInstall
+      '';
     }))
     (genRuleNpmPackage (genRuleArgs rec {
       pname = "textlint-rule-doubled-spaces";
-      version = "1.0.2";
+      version = "1.0.3";
       rev = "v${version}";
       owner = "iwamatsu0430";
-      sha256 = "sha256-wzx7ckkC7c0n64gxHqpumWEFBJlPfrI9FeipsOy6U2o=";
+      sha256 = "sha256-0SdqUpEdIaofW+0VQyC7AUMnH+YgDOmZjqW0Wos3tXk=";
     }))
     (genRuleNpmPackage (genRuleArgs {
       pname = "textlint-rule-no-curly-quotes";
@@ -127,10 +154,10 @@ in
     textlint-rule-period-in-list-item
     (genRuleNpmPackage (genRuleArgs rec {
       pname = "textlint-filter-rule-comments";
-      version = "1.2.2-${rev}";
+      version = "1.3.0-${rev}";
       owner = "textlint";
-      rev = "5273aa6e52a010dd6580e4ceacae76910de2ff6c";
-      sha256 = "sha256-7AM85sWsV4l37H3nzP3wcqSp8CdswZxowzXpdCboTIw=";
+      rev = "d546d2c4749c4188755b83240d6bb12e8a6f6e0e";
+      sha256 = "sha256-iTC2BeOctlzJcX8Cp1wFwNtrW5n2bglmVU5bwDjr6E4=";
     }))
     (genRuleNpmPackage (genRuleArgs {
       pname = "textlint-rule-no-bold-paragraph";
@@ -180,10 +207,10 @@ in
     }))
     (genRuleYarnPackage (genRuleArgs rec {
       pname = "textlint-rule-sentence-length";
-      version = "5.2.0";
+      version = "5.2.1";
       owner = "textlint-rule";
       rev = "v${version}";
-      sha256 = "sha256-e7KC0LmC2mcPAfjoBk+lXCzS4X6EwHTZU2jjmJGLbS4=";
+      sha256 = "sha256-pGmS6KBF2L7MQsONNNhtmsVwcKOV6Py/uR6pic7b8vo=";
       depsHash = "sha256-qhRjX++JmTGGHPzsTMG0iIF86B4ZmqgB2gtfvqI2BQc=";
     }))
     (genRuleYarnPackage (genRuleArgs rec {
@@ -200,38 +227,36 @@ in
     textlint-rule-abbr-within-parentheses
     (genRuleYarnPackageNoBuild (genRuleArgs rec {
       pname = "textlint-rule-preset-japanese";
-      version = "10.0.4-${rev}";
+      version = "10.1.0-${rev}";
       owner = "textlint-ja";
-      rev = "89c9d3ad728bedb068575e61098be476f6e6d608";
-      sha256 = "sha256-kE8Hm6M87uDKETvDy8b3tsR+/zaomzgXKeqtKJT/ODM=";
-      depsHash = "sha256-mFZLBtG3Y/etLGf+dhyPbhxlQnoMhV845AKhaRu8iqk=";
+      rev = "6c00da1bc1a1391977d3150faea0c76207121a92";
+      sha256 = "sha256-siF0uhhAySXAQPjLbAbk977w0323x1SQOn02HCp/SEU=";
+      depsHash = "sha256-e6h73CUgb0LreVs7leqkdixhxMB6uJfm6WRxbZgXUfI=";
     }))
     (genRuleNpmPackage (genRuleArgs rec {
       pname = "textlint-rule-preset-ja-technical-writing";
-      version = "12.0.2-${rev}";
+      version = "12.1.0-${rev}";
       owner = "textlint-ja";
-      rev = "73818d5f0fc8a36dbc3bb1a4500d48504206c65b";
-      sha256 = "sha256-CjSyWPnD/pnTW3cvmz8g4h6suAr+7VaT18ZdlnVnetg=";
+      rev = "fe7b35c72189de9a6c0f67fddc6ce6e9ea7736ba";
+      sha256 = "sha256-dTntShT47uek6iuyeCm0VWDTiPfUAq60QSGSOYXKFLc=";
       dontBuild = true;
     }))
     (pkgs.stdenvNoCC.mkDerivation (let
       pname = "textlint-rule-preset-ai-writing";
-      version = "1.6.1";
+      version = "1.7.2";
       rev = "v${version}";
       owner = "textlint-ja";
       src = pkgs.fetchFromGitHub {
         inherit rev owner;
         repo = pname;
-        sha256 = "sha256-MI1jm/3KSOYxbZ5+FUL+MSBqojNnUDJENyzkZ10aD6o=";
+        sha256 = "sha256-5nVVvK8SorxeB9qm4dYl33meEAckQDfDjGcgbaM9ong=";
       };
 
       changeToPnpnProject = ''
-        cp ${./textlint-rule-preset-ai-writing}/pnpm-lock.yaml .
-
         ${pkgs.jq}/bin/jq 'del(.packageManager)' \
           package.json > package.json.tmp
         mv package.json{.tmp,}
-      '';
+      ''; 
     in {
       inherit pname version src;
 
@@ -240,7 +265,7 @@ in
       # Try to use pnpm instead.
       pnpmDeps = pkgs.fetchPnpmDeps {
         inherit pname version src;
-        hash = "sha256-hU1FWnmjjIWKXt9c56w3GQaPGCmf7Nt0b+hfgMsgJ9w=";
+        hash = "sha256-6yW71PdNcSZaqNV8BndN2NB3uHb4u95QrZt75nQShOk=";
         fetcherVersion = 5;
         preInstall = changeToPnpnProject;
       };
@@ -274,13 +299,44 @@ in
       '';
     }))
 
-    (genRuleYarnPackage (genRuleArgs rec {
+    (pkgs.stdenvNoCC.mkDerivation (genRuleArgs rec {
       pname = "textlint-rule-preset-jtf-style";
-      version = "3.0.2";
+      version = "3.1.0";
       owner = "textlint-ja";
       rev = "v${version}";
-      sha256 = "sha256-03s05TZcPN5WY8buxqNNKOXutsYL++REZDYiLIGpFDI=";
-      depsHash = "sha256-R6Bnay2r1VJ9NKIjvj80r4Jw29nv6lV8+r9N0QTrSTE=";
+      sha256 = "sha256-dMRSFfMrshrr9Fu/wlpQ7YedyBr0xHRrvc6odUeo0Ig=";
+      # 3.1.0 ships pnpm-lock.yaml instead of yarn.lock
+      pnpmDeps = pkgs.fetchPnpmDeps {
+        inherit pname version;
+        src = pkgs.fetchFromGitHub {
+          inherit owner rev sha256;
+          repo = pname;
+        };
+        hash = "sha256-zFAnCmwEdrw8Sz0vycI/5nkNOZ+dDw5q/lU2G1zpzZs=";
+        fetcherVersion = 5;
+      };
+      nativeBuildInputs = with pkgs; [
+        nodejs
+        pnpm
+        pnpmConfigHook
+      ];
+      configurePhase = ''
+        runHook preConfigure
+        ${pkgs.jq}/bin/jq 'del(.packageManager)' package.json > package.json.tmp
+        mv package.json{.tmp,}
+        runHook postConfigure
+      '';
+      buildPhase = ''
+        runHook preBuild
+        pnpm build || true
+        runHook postBuild
+      '';
+      installPhase = ''
+        runHook preInstall
+        mkdir -p $out/lib/node_modules/${pname}
+        cp -r . $out/lib/node_modules/${pname}
+        runHook postInstall
+      '';
     }))
     (genRuleYarnPackage (genRuleArgs rec {
       pname = "textlint-rule-no-synonyms";
@@ -290,14 +346,20 @@ in
       sha256 = "sha256-cAnvPmgRtHPGjHf577MBIfIOVLDo2R6pzN7SYy7YUm8=";
       depsHash = "sha256-IoWDjG1CNedi1X7CvQWUfuJtMFnaJYMUNzU/emY8VpY=";
     }))
-    (genRuleYarnPackageNoBuild (genRuleArgs {
-      # peerDependencies of textlint-rule-no-synonyms
+    (pkgs.stdenvNoCC.mkDerivation (genRuleArgs {
+      # peerDependencies of textlint-rule-no-synonyms; 20.x ships pnpm-lock.yaml and only devDependencies, so install files directly
       pname = "sudachi-synonyms-dictionary";
-      version = "14.0.0";
-      rev = "7945bf7c9ff2aea07624e4870eb36855d0c70722";
+      version = "20.0.1";
+      rev = "fdc5175e84e0fc145862e8b946b840d6f7b65fcb";
       owner = "azu";
-      sha256 = "sha256-Eq79mrlIXDTOcKKM5te+xTjN1UQZKReWKC9jgpyIIy0=";
-      depsHash = "sha256-FZHrrg5XyxsRp9hclJWzi9NePU1rbULyK2vRFxsVK/Y=";
+      sha256 = "sha256-tWW/gQkEFSXNPFJ7ziR4mGBIjUu0XxbnEbpW0FUAG7w=";
+      dontBuild = true;
+      installPhase = ''
+        runHook preInstall
+        mkdir -p $out/lib/node_modules/${"sudachi-synonyms-dictionary"}
+        cp -r . $out/lib/node_modules/${"sudachi-synonyms-dictionary"}
+        runHook postInstall
+      '';
     }))
     (genRuleYarnPackage (genRuleArgs rec {
       pname = "textlint-rule-no-mixed-zenkaku-and-hankaku-alphabet";
@@ -307,13 +369,40 @@ in
       sha256 = "sha256-1L2RXCQueJ0mv8my5Cgvs2i938tomz2fbaFth8qnWTY=";
       depsHash = "sha256-Zmkxqw7I7TJ1CEVicDakwusllDTSnmoKzKW1relqOa4=";
     }))
-    (genRuleYarnPackage (genRuleArgs rec {
+    (pkgs.stdenvNoCC.mkDerivation (genRuleArgs rec {
       pname = "textlint-rule-ja-no-abusage";
-      version = "3.0.0-${rev}";
-      rev = "6f839d20d2a3747f3bad41099a5d8d3dff1c9bf5";
+      version = "3.0.1-${rev}";
+      rev = "57bb208a54abbe60a0f6e6ee423f84ce2ef58507";
       owner = "textlint-ja";
-      sha256 = "sha256-xGsEITmvOtTFplp3zzX43EK1yWdZYm0b3RBvtLhOUlw=";
-      depsHash = "sha256-d8Pent7sd9mjpCzwKAntVgPWjolq5hSZRyFoIxA4elM=";
+      sha256 = "sha256-YcyBKmQtmco1gEszY3jmR2Y34EI28CDpCs4/ppyzGug=";
+      # 3.0.1 ships pnpm-lock.yaml instead of yarn.lock
+      pnpmDeps = pkgs.fetchPnpmDeps {
+        inherit pname version;
+        src = pkgs.fetchFromGitHub {
+          inherit owner rev sha256;
+          repo = pname;
+        };
+        hash = "sha256-fEgLHcmL/776AwasYHpIfGMGoWWdBUrC4YuokxPq0HE=";
+        fetcherVersion = 5;
+      };
+      nativeBuildInputs = with pkgs; [ nodejs pnpm pnpmConfigHook ];
+      configurePhase = ''
+        runHook preConfigure
+        ${pkgs.jq}/bin/jq 'del(.packageManager)' package.json > package.json.tmp
+        mv package.json{.tmp,}
+        runHook postConfigure
+      '';
+      buildPhase = ''
+        runHook preBuild
+        pnpm build || true
+        runHook postBuild
+      '';
+      installPhase = ''
+        runHook preInstall
+        mkdir -p $out/lib/node_modules/${pname}
+        cp -r . $out/lib/node_modules/${pname}
+        runHook postInstall
+      '';
     }))
     (genRuleYarnPackage (genRuleArgs rec {
       pname = "textlint-rule-prefer-tari-tari";
@@ -323,23 +412,76 @@ in
       sha256 = "sha256-a5QMHfUYudh33L9ATgsdIHX+eKmwUk1iA8DrGB6yrX4=";
       depsHash = "sha256-54lvSyZ12FBRkBoGukHf6iXoKTn2T0NYdZXqITp+kcY=";
     }))
-    (genRuleYarnPackage (genRuleArgs rec {
+    (pkgs.stdenvNoCC.mkDerivation (genRuleArgs rec {
       pname = "textlint-rule-no-dropping-i";
-      version = "3.0.0-${rev}";
-      rev = "bf1b7df559fa6880a9a10df5f6cc24fcba1a843b";
+      version = "3.0.1-${rev}";
+      rev = "02dda2125219da75e9358dc64c20efd600d28954";
       owner = "textlint-ja";
-      sha256 = "sha256-9RaS2wa5ZmVpMcFbOijDaffACrlgFJGWP5pW4z2XONg=";
-      depsHash = "sha256-bSBy6UCnEKmJX47ypQXRGJnz0UDpAV8FoxFhlXmlS6I=";
+      sha256 = "sha256-04SYxln4YtVsnxLwXgCiiQBzuUF0bO3pE0ubkayrwhY=";
+      # ships pnpm-lock.yaml instead of yarn.lock
+      pnpmDeps = pkgs.fetchPnpmDeps {
+        inherit pname version;
+        src = pkgs.fetchFromGitHub {
+          inherit owner rev sha256;
+          repo = pname;
+        };
+        hash = "sha256-a3g712tpuBfsTu8+DEYCD/SO+76Kux7//9ElAQc2DiY=";
+        fetcherVersion = 5;
+      };
+      nativeBuildInputs = with pkgs; [ nodejs pnpm pnpmConfigHook ];
+      configurePhase = ''
+        runHook preConfigure
+        ${pkgs.jq}/bin/jq 'del(.packageManager)' package.json > package.json.tmp
+        mv package.json{.tmp,}
+        runHook postConfigure
+      '';
+      buildPhase = ''
+        runHook preBuild
+        pnpm build || true
+        runHook postBuild
+      '';
+      installPhase = ''
+        runHook preInstall
+        mkdir -p $out/lib/node_modules/${pname}
+        cp -r . $out/lib/node_modules/${pname}
+        runHook postInstall
+      '';
     }))
-    (genRuleYarnPackage (genRuleArgs rec {
+    (pkgs.stdenvNoCC.mkDerivation (genRuleArgs rec {
       # Too slow: spent 900msec
       pname = "textlint-rule-no-insert-re";
-      version = "1.0.2-${rev}";
-      rev = "0bedb366abe13027f045d948603c590405e6c891";
+      version = "1.0.3-${rev}";
+      rev = "df5db3d6a6bc3739ca525410bb492d8a837647f7";
       owner = "textlint-ja";
-      sha256 = "sha256-uiuzkswmDYATWPmIZ9fapKkhcYfSxTEMde//u5u/w3c=";
-      depsHash = "sha256-6Jsm+DCLUQL/NFf9EqfezgRgEH32vZ9x+YFlhUqUIpk=";
-
+      sha256 = "sha256-dtI8UCX4K0Ft0kfgr9QnaMtD3vHKXrNAsU2klBzGQ4o=";
+      # ships pnpm-lock.yaml instead of yarn.lock
+      pnpmDeps = pkgs.fetchPnpmDeps {
+        inherit pname version;
+        src = pkgs.fetchFromGitHub {
+          inherit owner rev sha256;
+          repo = pname;
+        };
+        hash = "sha256-a3g712tpuBfsTu8+DEYCD/SO+76Kux7//9ElAQc2DiY=";
+        fetcherVersion = 5;
+      };
+      nativeBuildInputs = with pkgs; [ nodejs pnpm pnpmConfigHook ];
+      configurePhase = ''
+        runHook preConfigure
+        ${pkgs.jq}/bin/jq 'del(.packageManager)' package.json > package.json.tmp
+        mv package.json{.tmp,}
+        runHook postConfigure
+      '';
+      buildPhase = ''
+        runHook preBuild
+        pnpm build || true
+        runHook postBuild
+      '';
+      installPhase = ''
+        runHook preInstall
+        mkdir -p $out/lib/node_modules/${pname}
+        cp -r . $out/lib/node_modules/${pname}
+        runHook postInstall
+      '';
       # textlint-rule-no-insert-re depends @textlint/ast-node-types
       postInstall = ''
         mkdir -p $out/lib/node_modules/@textlint-ja/${pname}/node_modules/@textlint/
@@ -365,13 +507,13 @@ in
     # textlint-rule-preset-ja-spacing is too complicated: monorepo package.
     (let
       pname = "textlint-rule-preset-ja-spacing";
-      version = "2.4.3-${rev}";
-      rev = "31e494ea6a94dd6e82ade3077c4728188efd4f92";
+      version = "3.1.0-${rev}";
+      rev = "bc6fb68d859eb16c5caa38c6d7f894dad0285978";
       repoRoot = pkgs.fetchFromGitHub {
         inherit rev;
         owner = "textlint-ja";
         repo = pname;
-        sha256 = "sha256-U4i05r7GZrRnccM3Quz8wlDZmMTrrPTR56VCTrzBp9E=";
+        sha256 = "sha256-FaEwGFM7UL5ZcMBLGltAyX8UItCWdu7kDZyrmr0WGPs=";
       };
     in pkgs.stdenvNoCC.mkDerivation {
       inherit pname version;
@@ -379,7 +521,7 @@ in
 
       offlineCache = pkgs.fetchYarnDeps {
         yarnLock = "${repoRoot}/yarn.lock";
-        hash = "sha256-6EFgzJO1qvUvdPQpSnbzBmjAvcAxeAXM2/Zg9bmB3t8=";
+        hash = "sha256-9/pxt/TwX0LyZYBnivgJDAxVY5inZR1RPe752eeQmcs=";
       };
 
       nativeBuildInputs = (with pkgs; [nodejs yarn]) ++ (with pkgs; [

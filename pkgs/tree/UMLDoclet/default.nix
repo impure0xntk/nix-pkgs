@@ -4,10 +4,10 @@
 let
 in pkgs.stdenv.mkDerivation rec {
   pname = "UMLDoclet";
-  version = "2.2.1";
+  version = "2.3.4";
   src = pkgs.fetchurl {
-    url = "https://repo1.maven.org/maven2/nl/talsmasoftware/umldoclet/${version}/umldoclet-${version}.jar";
-    hash = "sha256-B3TBxUKeyqUuIPFS51JKQcn1BqH6lT1zFbqYm3XUtcg=";
+    url = "https://github.com/talsma-ict/umldoclet/releases/download/${version}/umldoclet-${version}.jar";
+    hash = "sha256-Q+D2nFsMFASuYUun1JCDxVRFim/5n1dVjjlPu1DPjLs=";
   };
   buildInputs = [ jdk ];
   phases = ["installPhase"];

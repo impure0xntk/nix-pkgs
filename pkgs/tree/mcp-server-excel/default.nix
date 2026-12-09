@@ -2,7 +2,7 @@
 
 let
   pythonPkgs = pkgs.unstable.python3Packages;
-  version = "2.3.3";
+  version = "2.4.0";
 
   src = pkgs.fetchFromGitHub {
     owner = "haris-musa";

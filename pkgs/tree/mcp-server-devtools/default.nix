@@ -7,15 +7,15 @@
 let
   package = pkgs.unstable.buildGo127Module (self: rec {
     pname = "mcp-server-devtools";
-    version = "0.59.130";
+    version = "0.59.136";
 
     src = pkgs.fetchFromGitHub {
       owner = "sammcj";
       repo = "mcp-devtools";
       tag = "v${version}";
-      hash = "sha256-cVlhZ1gOCGbX27nZ9lgurOn+WX0mPqea2sVQEKEodgc=";
+      hash = "sha256-0eDNGvg2mi/+id6pZKl3f25szQxde6m1PHUE6G7xgS0=";
     };
-    vendorHash = "sha256-EsheHBs8edmVQ6EHfT9mSVtqV8Ebh2Ke+hVSVWPF9X0=";
+    vendorHash = "sha256-nQMlwSHETD243B2uZqnjn+FQKBmEEJHy+A3BjlHO/3w=";
 
     # tests/benchmarks build failure workaround
     preBuild = ''

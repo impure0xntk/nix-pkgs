@@ -8,7 +8,7 @@ let
 in
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "multistack";
-  version = "1.2.0";
+  version = "1.2.1";
   src = pkgs.fetchFromGitHub {
     owner = "gi-dellav";
     repo = "multistack";

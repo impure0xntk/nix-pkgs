@@ -7,7 +7,7 @@
   pythonRev = pkgs.multiverse.revOf "python3" "3.14.7";
   pythonPkgs = (pkgs.multiverse.at pythonRev).python3Packages;
 
-  version = "6.4.0";
+  version = "6.5.0";
   src = pkgs.fetchFromGitHub {
     owner = "dgunning";
     repo = "edgartools";

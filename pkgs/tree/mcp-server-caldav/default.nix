@@ -2,7 +2,7 @@
 
 pkgs.buildNpmPackage rec {
   pname = "mcp-server-caldav";
-  version = "0.10.3";
+  version = "2.6.0";
   src = pkgs.fetchFromGitHub {
     owner = "dominik1001";
     repo = "caldav-mcp";

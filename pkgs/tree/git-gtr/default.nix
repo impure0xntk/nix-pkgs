@@ -4,7 +4,7 @@
   ...
 }:
 let
-  rev = "03ff84a16a7fbd4a6ff82ecc42807c3ad45fa60c"; # Dec 20 2025
+  rev = "18c0b1b8ce3ff75726d7832bc8e59b6d21543596";
 in
 pkgs.stdenvNoCC.mkDerivation {
   pname = "git-gtr";
@@ -14,7 +14,7 @@ pkgs.stdenvNoCC.mkDerivation {
     owner = "coderabbitai";
     repo = "git-worktree-runner";
     inherit rev;
-    hash = "sha256-mgAt6GXba43nBOQOznLhCXwOEyjtrXiM/f0JSXfaE5s=";
+    hash = "sha256-u2UNjVFtOY2Lb8USOxoUqG1+C2Oe+qboeZRDEGhFj3E=";
   };
 
   nativeBuildInputs = with pkgs; [ makeWrapper ];

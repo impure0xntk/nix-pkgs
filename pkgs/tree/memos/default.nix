@@ -2,7 +2,7 @@
 { pkgs, lib, ... }:
 
 let
-  version = "26.11.2";
+  version = "26.11.3";
   memos-web = pkgs.my.memos-web;
 in
 pkgs.buildGo127Module {

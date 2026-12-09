@@ -6,7 +6,7 @@
 let
   python = pkgs.unstable.python3;
   pythonPkgs = python.pkgs;
-  version = "0.36.0";
+  version = "0.36.5";
 
   src = pkgs.fetchFromGitHub {
     owner = "gamosoft";

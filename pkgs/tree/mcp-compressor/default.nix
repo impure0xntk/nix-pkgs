@@ -12,13 +12,13 @@ let
 in
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "mcp-compressor";
-  version = "0.40.1";
+  version = "0.40.3";
 
   src = pkgs.fetchFromGitHub {
     owner = "atlassian-labs";
     repo = "mcp-compressor";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-t+nGws8iamxiAaW8MZxuawYeQcXzZPKmlk+nMD+N8HM=";
+    hash = "sha256-8e06T8geT6Zn/eMdQntJKeNKlkpHnz/GK+bSe+S7MtE=";
   };
 
   # For coding agents that speak the current MCP model (e.g. Goose):
