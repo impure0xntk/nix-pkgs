@@ -27,14 +27,20 @@ pkgs.stdenvNoCC.mkDerivation {
     cp -r bin lib adapters completions templates $out/share/git-gtr/
 
     makeWrapper $out/share/git-gtr/bin/git-gtr $out/bin/git-gtr \
-      --prefix PATH : ${lib.makeBinPath (with pkgs; [
-        git
-        coreutils
-        gnused
-        gnugrep
-        findutils
-        gawk
-      ])}
+      --prefix PATH : ${
+        lib.makeBinPath (
+          with pkgs;
+          [
+            git
+            coreutils
+            gnused
+            gnugrep
+            findutils
+            gawk
+            perl # provides shasum used by lib/hooks.sh and lib/commands/init.sh
+          ]
+        )
+      }
   '';
 
   meta = {
