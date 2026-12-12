@@ -8,12 +8,12 @@
 }:
 pkgs.buildNpmPackage rec {
   pname = "mcp-rss-aggregator";
-  version = "0.3.0";
+  version = "0.3.1";
   src = pkgs.fetchFromGitHub {
     owner = "imprvhub";
     repo = pname;
-    rev = "0.3.0";
-    hash = "sha256-Rf/i4wmidspgVyRY+QOSIr75TEs9GAk0OIDdIeFshds=";
+    rev = "0.3.1";
+    hash = "sha256-s7h/0kQ8GbVFV5jVPqRbp0BbcsZ4UB2yrLckMaPG7Vc=";
   };
 
   npmDeps = pkgs.importNpmLock {

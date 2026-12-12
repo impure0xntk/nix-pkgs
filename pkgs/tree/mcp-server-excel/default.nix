@@ -2,13 +2,13 @@
 
 let
   pythonPkgs = pkgs.unstable.python3Packages;
-  version = "2.4.0";
+  version = "2.5.2";
 
   src = pkgs.fetchFromGitHub {
     owner = "haris-musa";
     repo = "excel-mcp-server";
     rev = "v${version}";
-    hash = "sha256-Z6Uqg/c8uiJNgkMWDS1RQWOdftL0U77Jg/UeLwLTNA0=";
+    hash = "sha256-WkDBaZDhJUKCTLJ62+1OK5ZHyTc3fyWe7acNaTjF230=";
   };
 in
 pythonPkgs.buildPythonApplication {

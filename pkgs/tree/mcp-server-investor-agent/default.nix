@@ -10,15 +10,15 @@ pkgs.stdenv.mkDerivation rec {
   src = pkgs.fetchFromGitHub {
     owner = "ferdousbhai";
     repo = "investor-agent";
-    rev = "7ab5a9ab0522e9427077024c4be42b8f076398e3"; # 2026-09-02
-    hash = "sha256-h8qSF8qHDssrZafQFY7WbOhOww54sa5eswyHaz91RdI=";
+    rev = "d8deb4ea4eb61f964858a2f5ca027e34aa68ace2"; # 2026-12-11
+    hash = "sha256-xflUL7zoiGv21D3JkAfM8+RthW1AUGJpsRhXEpC9BmE=";
   };
   pnpm = pkgs.pnpm_11;
 
   pnpmDeps = pkgs.fetchPnpmDeps {
     inherit pname version src pnpm;
     fetcherVersion = 4;
-    hash = "sha256-YNCtrikHE/q00oXicB9ZIlP1ZsRNv1/gJKsFpfZOU3Y=";
+    hash = "sha256-x3iPrNnE09yBAFU7XhCrWThFSXLZsdKiqwO9ycLNyQg=";
   };
 
   nativeBuildInputs = with pkgs; [

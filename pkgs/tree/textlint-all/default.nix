@@ -62,18 +62,18 @@ in
     textlint-rule-prh
     (genRuleYarnPackage (genRuleArgs rec {
       pname = "textlint-filter-rule-allowlist";
-      version = "4.0.0";
-      rev = "v${version}";
+      version = "4.0.0-${rev}";
+      rev = "6745aaf904082f9539a6006c61c15acdceb79374";
       owner = "textlint";
-      sha256 = "sha256-ookE9mRz7/gxon9Sx1IZ1YdmtgRk7OsJFKiLE147Kms=";
+      sha256 = "sha256-O5Hwg4uGKXDTCbkBn6k+0+JVsmLQ3Ch0rs9J5MlrXM0=";
       depsHash = "sha256-S1Ta8l0FtHx0mvHlWZtZ2fjJNwR9g5OQrH5vGlKzLUM=";
     }))
     (genRuleNpmPackage (genRuleArgs rec {
       pname = "textlint-rule-use-si-units";
       version = "2.0.0-${rev}";
       owner = "kn1cht";
-      rev = "2edf3f14ac8ed09ca06c1db7dd428e4b22a1e375";
-      sha256 = "sha256-0WJUT+mRQ4l+xRVCoR23AOPsfygH1f1g9mOvnQvW2rA=";
+      rev = "a77ba1bc802023cff44edca949fa6d722d314db8";
+      sha256 = "sha256-1k4D1rV2uwj19kPsnj3j+CIX1UabheNge0uDQKbq2fk=";
     }))
     (genRuleYarnPackage (genRuleArgs rec {
       pname = "textlint-rule-date-weekday-mismatch";
@@ -178,10 +178,10 @@ in
     textlint-rule-no-start-duplicated-conjunction
     (genRuleNpmPackage (genRuleArgs rec {
       pname = "textlint-rule-diacritics";
-      version = "2.1.4";
+      version = "2.1.4-${rev}";
       owner = "sapegin";
-      rev = "v${version}";
-      sha256 = "sha256-B6QYHGxKl7mI/fnaW9HJsCP/vLDIujx7F/0OfcEogEs=";
+      rev = "932862747711d5c18d0dddd56d4a25e595c2cadb";
+      sha256 = "sha256-0WTfhiYEhbrf9DMCC7qxqqC7OP/Evvn32dSSIFYuFVA=";
       # @types/node is an optional peer dep; tsc fails on fs/node:module types
       # but still emits out/, so tolerate the type errors.
       buildPhase = ''

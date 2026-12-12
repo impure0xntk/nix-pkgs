@@ -8,7 +8,7 @@ let
     src = pkgs.fetchFromGitHub {
       owner = "mhersson";
       repo = "mpls-vscode-client";
-      rev = "main";
+      rev = "1c18e172f092ccba88ccf88410979e44e67b671f"; # main @ 2025-05-26
       hash = "sha256-KCrgn2p6XrXgnE46lCabchZdbUx4E2nSAl2PZhZcf0E=";
     };
     nativeBuildInputs = with pkgs; [
