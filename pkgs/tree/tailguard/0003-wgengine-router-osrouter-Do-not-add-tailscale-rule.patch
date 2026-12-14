@@ -1,0 +1,36 @@
+From f4e1269fe65e0b0bc9eb17ff0f824df206a37756 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Juho=20V=C3=A4h=C3=A4-Herttua?= <juhovh@gmail.com>
+Date: Mon, 20 Oct 2025 01:09:54 +1100
+Subject: [PATCH 3/3] wgengine/router/osrouter: Do not add tailscale rule
+
+Tailscale overriding the default routes can cause trouble in case
+there are other VPNs enabled in the system. Removing it gives more
+control over the routing rules.
+---
+ wgengine/router/osrouter/router_linux.go | 11 +++++++----
+ 1 file changed, 7 insertions(+), 4 deletions(-)
+
+diff --git a/wgengine/router/osrouter/router_linux.go b/wgengine/router/osrouter/router_linux.go
+index c8b31d00e..70f080da5 100644
+--- a/wgengine/router/osrouter/router_linux.go
++++ b/wgengine/router/osrouter/router_linux.go
+@@ -1619,10 +1619,13 @@ func mustRouteTable(num int) RouteTable {
+ 	// (ie. with no fwmark set), this is the first routing table, so
+ 	// it takes precedence over all the others, ie. VPN routes always
+ 	// beat non-VPN routes.
+-	{
+-		Priority: 70,
+-		Table:    tailscaleRouteTable.Num,
+-	},
++	//
++	// FIXME: Removed in order to get control over default routes, see
++	//        https://github.com/juhovh/tailguard/issues/6 for info.
++	//{
++	//	Priority: 70,
++	//	Table:    tailscaleRouteTable.Num,
++	//},
+ 	// If that didn't match, then non-fwmark packets fall through to the
+ 	// usual rules (pref 32766 and 32767, ie. main and default).
+ }
+-- 
+2.50.1 (Apple Git-155)

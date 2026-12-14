@@ -1,0 +1,35 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: nixos-reactor <nixos-reactor@localhost>
+Date: Sun, 13 Dec 2026 00:00:00 +0000
+Subject: [PATCH] tgdaemon: honor TS_SOCKET for tailscaled LocalAPI socket
+
+The upstream client constructs a bare local.Client, so it always
+dials the platform default socket (/var/run/tailscale/tailscaled.sock
+on Linux). TailGuard runs tailscaled on a custom socket under
+/run/tailguard, so the web UI could never reach it. Read TS_SOCKET
+(the same variable containerboot honors) and pass it through.
+
+diff --git a/client/tailscale/client.go b/client/tailscale/client.go
+--- a/client/tailscale/client.go
++++ b/client/tailscale/client.go
+@@ -3,11 +3,12 @@ package tailscale
+ import (
+ 	"context"
+ 	"log/slog"
+ 	"net/netip"
++	"os"
+ 	"strings"
+ 	"time"
+
+ 	"tailscale.com/client/local"
+ 	"tailscale.com/ipn/ipnstate"
+ 	"tailscale.com/net/tsaddr"
+ )
+@@ -20,7 +21,7 @@ type Client struct {
+ func NewClient() (*Client, error) {
+ 	return &Client{
+ 		log: slog.Default(),
+-		lc:  &local.Client{},
++		lc:  &local.Client{Socket: os.Getenv("TS_SOCKET")},
+ 	}, nil
+ }
