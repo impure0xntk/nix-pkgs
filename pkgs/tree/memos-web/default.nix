@@ -7,7 +7,7 @@ let
     owner = "usememos";
     repo = "memos";
     rev = "26.11.3";
-    hash = "sha256-R3Ui4y8wjZdaIuUrY6Bjuio4TGaZgnkFfRYV0xuR6n4=";
+    hash = "sha256-HuBKWmXUPxYSDoqb/o8d2FJxv1JkuvWHG9/CEW3rw00=";
   };
 in
 pkgs.stdenvNoCC.mkDerivation {
@@ -20,7 +20,7 @@ pkgs.stdenvNoCC.mkDerivation {
     inherit pnpm src;
     sourceRoot = "${src.name}/web";
     fetcherVersion = 4;
-    hash = "sha256-WZ+Qg7DOGGq26FJfKvKwwK8U0l+SsjCIY8akLPz22us=";
+    hash = "sha256-O/eSTfkCln6DZdVnN4b9wnTxsEI840ps1gdbkkEWh3Y=";
   };
   pnpmRoot = "web";
   nativeBuildInputs = [

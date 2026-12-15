@@ -14,9 +14,9 @@ rustPlatform.buildRustPackage (finalAttrs: {
     owner = "gi-dellav";
     repo = "multistack";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-heBZAC8P+kP6SjmhRg9UGFhuvUmxYDiV3dSMx5iW+BI=";
+    hash = "sha256-RT6mXRX+DpoRtcLx8mVAULXWLjkU8Aoy2WQQqhNR8XE=";
   };
-  cargoHash = "sha256-pn3OpAHuSb5JCNsqrVT8KAmaoG5160O8QZt0gvW5Frc=";
+  cargoHash = "sha256-s+4U6TvC+LdqZNwe7FYvU+u+M/0iBDNrvgt6fa1Z/3M=";
   passthru.updateScript = nix-update-script { };
   meta = {
     description = "Open source lightweight TUI for parallel agent management";

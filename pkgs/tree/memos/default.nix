@@ -12,9 +12,9 @@ pkgs.buildGo127Module {
     owner = "usememos";
     repo = "memos";
     rev = version;
-    hash = "sha256-R3Ui4y8wjZdaIuUrY6Bjuio4TGaZgnkFfRYV0xuR6n4=";
+    hash = "sha256-HuBKWmXUPxYSDoqb/o8d2FJxv1JkuvWHG9/CEW3rw00=";
   };
-  vendorHash = "sha256-w1tCEuLbbTG+xrIx+Rij3kqsjxjRFoKov0+SDdvZUQ4=";
+  vendorHash = "sha256-YAB0wH4fDdHUIfhUdJ7A5becxLNYBwolOHi+uyWtPlE=";
   # release-version tests require `git` runtime not
   # available in build sandbox; skip them.
   doCheck = false;

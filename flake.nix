@@ -97,10 +97,23 @@
           overlays = myOverlays;
           # Output that nix-update --flake resolves. my.* via the overlay is
           # unreachable from packages/legacyPackages, so expose the same
-          # package set as packages. Keep the raw derivations so that
+          # package set as packages. Keep only derivations: non-derivation
+          # helpers (pkgs.multiverse) stay on the overlay top level, and
+          # unusable tree entries are dropped so flake check can walk every
+          # packages attribute. Keep the raw derivations so that
           # version/hash source positions still point into default.nix
           # (a symlinkJoin wrapper would break in-place rewriting).
-          packages = myPkgs.my;
+          packages = nixpkgs.lib.filterAttrs (
+            _name: pkg:
+              # attrs set is evaluated lazily; forcing the derivation check
+              # would evaluate every value, including tree entries that
+              # cannot be called (default.nix.bak only). Guard with a thunk
+              # probe so one bad entry does not poison the whole set.
+              let
+                probe = builtins.tryEval (nixpkgs.lib.isDerivation pkg);
+              in
+              probe.success && probe.value
+          ) myPkgs.my;
           checks = import ./tests {
             inherit lib;
             pkgs = myPkgs;

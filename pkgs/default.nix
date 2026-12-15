@@ -10,7 +10,12 @@ let
 
   genOverlayPackages = path: finalPkgs: args:
     let
-      packageList = lib.my.listDirs { inherit path; };
+      # listDirs returns every directory, including ones without a
+      # default.nix (e.g. a lone default.nix.bak). Calling those makes
+      # callPackage fail on the missing file as soon as any value is
+      # forced, which then poisons attrNames walks. Keep only dirs that
+      # actually have a default.nix, matching listDefaultNixDirs.
+      packageList = lib.my.listDefaultNixDirs { inherit path; };
       packages = builtins.listToAttrs (
         map ( v: { name = baseNameOf v; value = (finalPkgs.callPackage v args); } )
         packageList);

@@ -11,7 +11,7 @@ pkgs.buildNpmPackage rec {
     owner = "microsoft";
     repo = "azure-devops-mcp";
     rev = "v${version}";
-    hash = "sha256-mMQ4k24JI3wlPnwVjf8IEoYcaZkmu1BUjXqe479bNvo=";
+    hash = "sha256-RDGx5hWscnDPMtfXx560pnIH2CFvm0QLqilyzKZ1/Hs=";
   };
 
   npmDeps = pkgs.importNpmLock {

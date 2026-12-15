@@ -12,7 +12,7 @@ let
     owner = "gamosoft";
     repo = "NoteDiscovery";
     rev = "v${version}";
-    hash = "sha256-jcCCXBLJ0vYLRVkrPPtIgoxyuofdAr3E/wheJXGyOAA=";
+    hash = "sha256-itgikMthTJHUW2m3/GRch2KBObhQfAV7aYOMVi+FxLM=";
   };
 
   # The web UI pulls its browser libraries from CDNs at runtime upstream.

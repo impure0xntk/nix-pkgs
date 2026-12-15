@@ -80,7 +80,7 @@ in
       version = "1.1.1";
       rev = "v${version}";
       owner = "textlint-rule";
-      sha256 = "sha256-KdjjVlByS8uyzHGbyga6VvpBxEVm1pYcaWZSr2dmsrA=";
+      sha256 = "sha256-KxhxJNO1QaKYY21K0/coipKYQAKWSX1kn0+yAuzRxtw=";
       depsHash = "sha256-yGL4FSUwjOnd9oZ47rh699vadHC5pmv9wDmNtwWbIRU=";
     }))
     (genRuleNpmPackage (genRuleArgs rec {
@@ -519,9 +519,74 @@ in
       inherit pname version;
       src = repoRoot;
 
-      offlineCache = pkgs.fetchYarnDeps {
-        yarnLock = "${repoRoot}/yarn.lock";
-        hash = "sha256-9/pxt/TwX0LyZYBnivgJDAxVY5inZR1RPe752eeQmcs=";
+      # fetchYarnDeps downloads with fixed parallelism of 4 and no retry;
+      # on this network the burst resets connections (ECONNRESET) and the
+      # sandboxed builder then stalls registering the output. Fetch the
+      # same lockfile entries sequentially instead.
+      offlineCache = pkgs.stdenvNoCC.mkDerivation {
+        name = "offline";
+        dontUnpack = true;
+        nativeBuildInputs = with pkgs; [ nodejs cacert prefetch-yarn-deps ];
+        buildPhase = ''
+          runHook preBuild
+          mkdir -p $out
+          cd $out
+          cp ${repoRoot}/yarn.lock .
+          node -e '
+            const fs = require("fs");
+            const crypto = require("crypto");
+            const https = require("https");
+            const { execFileSync } = require("child_process");
+            const lockfile = require("${pkgs.prefetch-yarn-deps}/libexec/yarnpkg-lockfile.js");
+            const urlToName = url => url.replace(/https:\/\/(.)*(.com)\//g, "").replace(/[@/%:-]/g, "_");
+            const get = (url, redirects = 0) => new Promise((resolve, reject) => {
+              https.get(url, res => {
+                if (redirects > 10) return reject(new Error("too many redirects: " + url));
+                if (res.statusCode === 301 || res.statusCode === 302) {
+                  res.resume();
+                  return resolve(get(new URL(res.headers.location, url).href, redirects + 1));
+                }
+                if (res.statusCode !== 200) { res.resume(); return reject(new Error("HTTP " + res.statusCode + " for " + url)); }
+                const chunks = [];
+                res.on("data", c => chunks.push(c));
+                res.on("end", () => resolve(Buffer.concat(chunks)));
+                res.on("error", reject);
+              }).on("error", reject);
+            });
+            const sleep = ms => new Promise(r => setTimeout(r, ms));
+            (async () => {
+              const lockContents = fs.readFileSync("yarn.lock", "utf-8");
+              const lockData = lockfile.parse(lockContents);
+              const seen = new Map();
+              for (const v of Object.values(lockData.object)) if (v.resolved) seen.set(v.resolved, v);
+              let i = 0;
+              for (const [resolved, v] of seen) {
+                const [url, hash] = resolved.split("#");
+                const fileName = urlToName(url);
+                const crypto_type = v.integrity ? v.integrity.split("-")[0] : "sha1";
+                const expected = v.integrity ? Buffer.from(v.integrity.split("-")[1], "base64").toString("hex") : hash;
+                console.log("downloading " + url);
+                let buf, lastErr;
+                for (let attempt = 1; attempt <= 5; attempt++) {
+                  try { buf = await get(url); lastErr = null; break; }
+                  catch (e) { lastErr = e; console.log("retry " + attempt + " for " + url + ": " + e.message); await sleep(1000 * attempt); }
+                }
+                if (lastErr) throw lastErr;
+                if (expected) {
+                  const h = crypto.createHash(crypto_type).update(buf).digest("hex");
+                  if (h !== expected) throw new Error("hash mismatch for " + url + ": expected " + expected + ", got " + h);
+                }
+                fs.writeFileSync(fileName, buf);
+                i++;
+              }
+              console.log("Done " + i + " packages");
+            })().catch(e => { console.error(e); process.exit(1); });
+          '
+          runHook postBuild
+        '';
+        outputHashMode = "recursive";
+        outputHashAlgo = "sha256";
+        outputHash = "sha256-9/pxt/TwX0LyZYBnivgJDAxVY5inZR1RPe752eeQmcs=";
       };
 
       nativeBuildInputs = (with pkgs; [nodejs yarn]) ++ (with pkgs; [

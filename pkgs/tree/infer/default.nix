@@ -6,7 +6,7 @@ pkgs.stdenv.mkDerivation rec {
 
   src = pkgs.fetchzip {
     url = "https://github.com/facebook/infer/releases/download/v${version}/infer-linux-x86_64-v${version}.tar.xz";
-    hash = "sha256-KcUVowgamAcE9Fg2QmtUtifULt3ILaiDUZxLG/L2HQs=";
+    hash = "sha256-mp2Ezfj81awdyPJ70CndrOVWejcqF/pTSSpktss7b8o=";
   };
 
   buildInputs = with pkgs; [
@@ -15,6 +15,9 @@ pkgs.stdenv.mkDerivation rec {
     zlib
     # From 1.2.0
     zstd
+    # Provides libstdc++.so.6, libgcc_s.so.1 and libffi.so.8 for infer binaries
+    stdenv.cc.cc
+    libffi
   ];
   nativeBuildInputs = [ pkgs.autoPatchelfHook ];
   passthru.updateScript = nix-update-script { };

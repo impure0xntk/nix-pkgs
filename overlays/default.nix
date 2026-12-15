@@ -50,9 +50,7 @@ let
         inherit lib prev;
         pkgs = final;
         uvPkgs = final;
-      }) // {
-        multiverse = multiverse;
-      };
+      });
     in
     {
       my = my;

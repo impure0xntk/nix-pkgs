@@ -6,7 +6,7 @@ let
     owner = "blopker";
     repo = "codebook";
     rev = "v${version}";
-    hash = "sha256-+tjUqo5NO1cVMW2x7eKBw8PpPVvCtURCX/+pHKWT9Z4=";
+    hash = "sha256-sh4yfV7sdQc/dQ1UCb3FvOZYFj5B/1dz0Dn/tCCI14E=";
   };
 
   vsix = pkgs.stdenv.mkDerivation (finalAttrs: {
