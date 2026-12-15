@@ -1,4 +1,5 @@
 { pkgs,
+  nix-update-script,
   ... }:
 # callPackage auto-supplies nixpkgs' `jdk` (current OpenJDK, no tools.jar),
 # so the jdk8 requirement must reference pkgs.zulu8 directly.
@@ -7,10 +8,10 @@ let
 in
 pkgs.stdenv.mkDerivation rec {
   pname = "byteman";
-  version = "4.0.22";
+  version = "4.0.28.1";
   src = pkgs.fetchzip {
     url = "https://downloads.jboss.org/byteman/${version}/byteman-download-${version}-bin.zip";
-    hash = "sha256-mnsYhuy6G2aSdtTCzlhBD/BrHPNnH2jQBLsVaxng9FQ=";
+    hash = "sha256-qdFJw2W9anquejUnqCmQmu8g/8SIbHJjVRNrWV0uMHM=";
   };
   buildInputs = [ jdk ];
   nativeBuildInputs = [ pkgs.makeWrapper ];
@@ -33,6 +34,7 @@ pkgs.stdenv.mkDerivation rec {
   '';
 
   # TODO: check license.
+  passthru.updateScript = nix-update-script { extraArgs = [ "--url" "https://github.com/bytemanproject/byteman" ]; };
   meta = with pkgs.lib; {
     homepage = "https://byteman.jboss.org/index.html";
     description = "Simplify Java tracing, monitoring and testing with Byteman";

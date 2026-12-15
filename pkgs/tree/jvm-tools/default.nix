@@ -1,6 +1,7 @@
 # https://bell-sw.com/announcements/2021/10/14/jcmd-everywhere-locally-containerized-and-remotely/
 { pkgs,
   jdk,
+  nix-update-script,
   ... }:
 let
   # TODO: WIP
@@ -29,6 +30,8 @@ in pkgs.stdenv.mkDerivation rec {
     # installShellCompletion --bash {completionBash}
     # installShellCompletion --fish {completionFish}
   '';
+
+  passthru.updateScript = nix-update-script { extraArgs = [ "--url" "https://github.com/aragozin/jvm-tools" "--version-regex" "jvmtool-umbrella-pom-(.*)" ]; };
 
   meta = with pkgs.lib; {
     homepage = "https://github.com/aragozin/jvm-tools";

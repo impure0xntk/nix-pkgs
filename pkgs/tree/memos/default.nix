@@ -1,5 +1,5 @@
 # TODO: remove after bumped memos in nixpkgs
-{ pkgs, lib, ... }:
+{ pkgs, lib, nix-update-script, ... }:
 
 let
   version = "26.11.3";
@@ -25,6 +25,7 @@ pkgs.buildGo127Module {
     rm -rf server/frontend/dist
     cp -r ${memos-web} server/frontend/dist
   '';
+  passthru.updateScript = nix-update-script { };
   meta = with lib; {
     homepage = "https://usememos.com";
     description = "Lightweight, self-hosted memo hub";

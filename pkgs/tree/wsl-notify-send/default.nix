@@ -2,6 +2,7 @@
   pkgs,
   lib,
   fetchFromGitHub,
+  nix-update-script,
   ...
 }:
 
@@ -50,6 +51,8 @@ pkgs.stdenv.mkDerivation (finalAttrs: {
     # Create a symlink without .exe for convenience
     ln -s wsl-notify-send.exe $out/bin/wsl-notify-send
   '';
+
+  passthru.updateScript = nix-update-script { };
 
   meta = {
     description = "Windows replacement for Linux notify-send utility for WSL";

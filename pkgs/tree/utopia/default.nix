@@ -1,4 +1,4 @@
-{ pkgs, lib, ... }:
+{ pkgs, lib, nix-update-script, ... }:
 let
   # Utopia ontology server (Rust) + web UI (pnpm).
   # Upstream: https://github.com/deeplethe/utopia
@@ -78,6 +78,8 @@ let
       mkdir -p $out/share/utopia
       cp -r ${web}/share/utopia/web $out/share/utopia/web
     '';
+
+    passthru.updateScript = nix-update-script { extraArgs = [ "--version" "unstable" ]; };
 
     meta = with lib; {
       homepage = "https://github.com/deeplethe/utopia";

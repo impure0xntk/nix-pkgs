@@ -1,6 +1,7 @@
 {
   pkgs,
   lib,
+  nix-update-script,
   ...
 }:
 
@@ -36,6 +37,7 @@ pkgs.buildNpmPackage rec {
   '';
 
   dontCheckForBrokenSymlinks = true;
+  passthru.updateScript = nix-update-script { };
 
   meta = {
     description = "Run MCP stdio servers to Chrome/Firefox extension over SSE or HTTP";

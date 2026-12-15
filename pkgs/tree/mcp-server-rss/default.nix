@@ -4,6 +4,7 @@
 {
   pkgs,
   lib,
+  nix-update-script,
   ...
 }:
 pkgs.buildNpmPackage rec {
@@ -12,7 +13,7 @@ pkgs.buildNpmPackage rec {
   src = pkgs.fetchFromGitHub {
     owner = "imprvhub";
     repo = pname;
-    rev = "0.3.1";
+    rev = version;
     hash = "sha256-s7h/0kQ8GbVFV5jVPqRbp0BbcsZ4UB2yrLckMaPG7Vc=";
   };
 
@@ -41,6 +42,8 @@ pkgs.buildNpmPackage rec {
   '';
 
   dontCheckForBrokenSymlinks = true;
+
+  passthru.updateScript = nix-update-script { };
 
   meta = {
     description = "Model Context Protocol Server for aggregating RSS feeds in Claude Desktop";

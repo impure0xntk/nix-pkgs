@@ -1,4 +1,4 @@
-{ pkgs, jdk, lib, ... }:
+{ pkgs, jdk, lib, nix-update-script, ... }:
 pkgs.stdenv.mkDerivation (finalAttrs: {
   pname = "oculix";
   version = "4.0.0";
@@ -32,6 +32,8 @@ pkgs.stdenv.mkDerivation (finalAttrs: {
   # A GUI application; there is no build step or test suite to run here.
   dontBuild = true;
   dontCheck = true;
+
+  passthru.updateScript = nix-update-script { };
 
   meta = with pkgs.lib; {
     homepage = "https://oculix.org";

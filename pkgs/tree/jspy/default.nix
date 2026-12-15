@@ -1,6 +1,7 @@
 # TODO: not working...WIP
 { pkgs,
   jdk,
+  nix-update-script,
   ... }:
 pkgs.stdenv.mkDerivation rec {
   pname = "jspy";
@@ -24,6 +25,7 @@ pkgs.stdenv.mkDerivation rec {
       --set FONTCONFIG_FILE "${pkgs.fontconfig.out}/etc/fonts/fonts.conf" \
       --add-flags "-jar $out/share/jSpy.jar"
   '';
+  passthru.updateScript = nix-update-script { };
   meta = with pkgs.lib; {
     homepage = "https://github.com/nokia/jspy";
     description = "Tool which displays the component properties of any java Swing application.";

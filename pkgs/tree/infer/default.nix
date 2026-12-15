@@ -1,5 +1,5 @@
 # From https://github.com/NixOS/nixpkgs/issues/148048
-{ pkgs, ... }:
+{ pkgs, nix-update-script, ... }:
 pkgs.stdenv.mkDerivation rec {
   pname   = "infer";
   version = "1.3.0";
@@ -17,6 +17,7 @@ pkgs.stdenv.mkDerivation rec {
     zstd
   ];
   nativeBuildInputs = [ pkgs.autoPatchelfHook ];
+  passthru.updateScript = nix-update-script { };
 
   installPhase = ''
     # This depends libclang and libpython: there are huge.

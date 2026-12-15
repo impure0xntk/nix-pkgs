@@ -1,4 +1,4 @@
-{ pkgs, lib, ... }:
+{ pkgs, lib, nix-update-script, ... }:
 pkgs.buildNpmPackage rec {
   pname = "vsix-audit";
   version = "0.3.0";
@@ -40,6 +40,8 @@ pkgs.buildNpmPackage rec {
 
     runHook postInstall
   '';
+
+  passthru.updateScript = nix-update-script { };
 
   meta = {
     description = "Security scanner for VS Code extensions";

@@ -1,4 +1,5 @@
 { pkgs,
+  nix-update-script,
   ... }:
 let
   version = "2.2";
@@ -13,6 +14,7 @@ in pkgs.stdenv.mkDerivation {
     mkdir -p $out/bin
     cp -r $src/jattach $out/bin
   '';
+  passthru.updateScript = nix-update-script { };
   meta = with pkgs.lib; {
     homepage = "https://github.com/jattach/jattach";
     description = "JVM Dynamic Attach utility";

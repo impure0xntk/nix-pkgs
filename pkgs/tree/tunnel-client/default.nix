@@ -2,6 +2,7 @@
   lib,
   buildGoModule,
   fetchFromGitHub,
+  nix-update-script,
   ...
 }:
 
@@ -28,6 +29,8 @@ buildGoModule rec {
   postInstall = ''
     mv $out/bin/client $out/bin/tunnel-client
   '';
+
+  passthru.updateScript = nix-update-script { };
 
   meta = {
     description = "Customer-run client for OpenAI Secure MCP Tunnel";

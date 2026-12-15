@@ -1,5 +1,6 @@
 { pkgs,
   jdk,
+  nix-update-script,
   ... }:
 let
 in pkgs.stdenv.mkDerivation rec {
@@ -15,6 +16,8 @@ in pkgs.stdenv.mkDerivation rec {
     mkdir -p $out/share
     cp $src $out/share/umldoclet.jar
   '';
+
+  passthru.updateScript = nix-update-script { };
 
   meta = with pkgs.lib; {
     homepage = "https://github.com/talsma-ict/umldoclet";

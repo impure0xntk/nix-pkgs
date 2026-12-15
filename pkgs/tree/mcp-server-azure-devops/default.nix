@@ -1,6 +1,7 @@
 {
   pkgs,
   lib,
+  nix-update-script,
   ...
 }:
 pkgs.buildNpmPackage rec {
@@ -29,6 +30,8 @@ pkgs.buildNpmPackage rec {
   ];
 
   dontCheckForBrokenSymlinks = true;
+
+  passthru.updateScript = nix-update-script { };
 
   meta = {
     description = "The MCP server for Azure DevOps, bringing the power of Azure DevOps directly to your agents.";

@@ -1,4 +1,4 @@
-{ pkgs, lib, ... }:
+{ pkgs, lib, nix-update-script, ... }:
 pkgs.buildNpmPackage rec {
   pname = "supergateway";
   version = "4.4.0";
@@ -27,6 +27,7 @@ pkgs.buildNpmPackage rec {
     rm -rf dist
   '';
   dontCheckForBrokenSymlinks = true;
+  passthru.updateScript = nix-update-script { };
   meta = {
     description = "Run MCP stdio servers over SSE, WS or Streamable HTTP";
     homepage = "https://github.com/supercorp-ai/supergateway";

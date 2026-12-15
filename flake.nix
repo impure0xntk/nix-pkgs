@@ -95,6 +95,12 @@
         in
         {
           overlays = myOverlays;
+          # Output that nix-update --flake resolves. my.* via the overlay is
+          # unreachable from packages/legacyPackages, so expose the same
+          # package set as packages. Keep the raw derivations so that
+          # version/hash source positions still point into default.nix
+          # (a symlinkJoin wrapper would break in-place rewriting).
+          packages = myPkgs.my;
           checks = import ./tests {
             inherit lib;
             pkgs = myPkgs;
@@ -105,6 +111,8 @@
     in
     {
       overlays = nixpkgs.lib.genAttrs systems (system: systemOutputs.${system}.overlays);
+
+      packages = nixpkgs.lib.genAttrs systems (system: systemOutputs.${system}.packages);
 
       checks = nixpkgs.lib.genAttrs systems (system: systemOutputs.${system}.checks);
     };

@@ -1,6 +1,7 @@
 {
   pkgs,
   lib,
+  nix-update-script,
   ...
 }:
 pkgs.buildNpmPackage rec {
@@ -24,6 +25,8 @@ pkgs.buildNpmPackage rec {
   ];
 
   dontCheckForBrokenSymlinks = true;
+
+  passthru.updateScript = nix-update-script { };
 
   meta = {
     description = "A Model Context Protocol server that provides read-only access to MySQL databases. This server enables LLMs to inspect database schemas and execute read-only queries.";

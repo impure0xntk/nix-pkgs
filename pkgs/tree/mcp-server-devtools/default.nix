@@ -2,6 +2,7 @@
 {
   pkgs,
   lib,
+  nix-update-script,
   ...
 }:
 let
@@ -23,6 +24,8 @@ let
     '';
 
     doCheck = false; # some deps try to connect internet
+
+    passthru.updateScript = nix-update-script { };
 
     meta = {
       description = "A modular MCP server that provides commonly used developer tools for AI coding agents";

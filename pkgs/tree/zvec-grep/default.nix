@@ -1,4 +1,4 @@
-{ pkgs, lib, ... }:
+{ pkgs, lib, nix-update-script, ... }:
 
 let
   version = "0.3.1";
@@ -61,6 +61,8 @@ pkgs.unstable.rustPlatform.buildRustPackage {
     ls -la $ZVEC_LIB_DIR
     ls $LLAMA_CPP_SOURCE_DIR/CMakeLists.txt
   '';
+
+  passthru.updateScript = nix-update-script { };
 
   meta = {
     description = "Local-first hybrid search across workspace, built for humans and AI agents";

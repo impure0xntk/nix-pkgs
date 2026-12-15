@@ -1,5 +1,5 @@
 # To pin bun.nix, use specific version: not pkgs.unstable.codebook.version
-{pkgs, lib, ...}:
+{pkgs, lib, writeShellScript, ...}:
 let
   version = "0.4.1";
   src = pkgs.fetchFromGitHub {
@@ -66,9 +66,28 @@ pkgs.vscode-utils.buildVscodeExtension (finalAttrs: rec {
 
   passthru = {
     vsix = finalAttrs.src; # for code-install-extensions
-    updateScript = pkgs.nix-update-script {
-      attrPath = "vscode-extensions.${vscodeExtUniqueId}.vsix";
-    };
+    updateScript = writeShellScript "update-vscode-extension-codebook-vscode" ''
+      set -euo pipefail
+      file="''${UPDATE_NIX_FILENAME:-pkgs/tree/vscode-extension-codebook-vscode/default.nix}"
+      case "$file" in /*) file="$(realpath --relative-to=. "$file" 2>/dev/null || echo "$file")";; esac
+      old="''${UPDATE_NIX_OLD_VERSION:-}"
+      latest="$(curl -fsSL https://api.github.com/repos/blopker/codebook/releases/latest | grep -o '"tag_name": *"v[^"]*"' | head -n1 | cut -d\" -f4 | sed 's/^v//')"
+      [ -n "$latest" ] || { echo "codebook-vscode: failed to fetch latest tag" >&2; exit 1; }
+      if [ "$latest" = "$old" ]; then echo "codebook-vscode: up to date ($latest)"; exit 0; fi
+      sed -i "s/version = \"$old\"/version = \"$latest\"/" "$file"
+      url="https://github.com/blopker/codebook/archive/v$latest.tar.gz"
+      h="$(nix-prefetch-url "$url")"
+      sri="$(nix hash to-sri --type sha256 "$h")"
+      python3 - "$file" "$sri" <<'PYEOF'
+import pathlib, re, sys
+f, sri = sys.argv[1], sys.argv[2]
+t = pathlib.Path(f).read_text()
+t2, n = re.subn(r"(rev = \"[^\"]+\"[^}]*?hash = \")sha256-[A-Za-z0-9+/]+=\"", r"\g<1>" + sri + '\"', t, count=1)
+assert n == 1, "hash line not found"
+pathlib.Path(f).write_text(t2)
+PYEOF
+      echo "codebook-vscode: $old -> $latest"
+    '';
   };
 
   meta = with lib; {

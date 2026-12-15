@@ -4,6 +4,7 @@
 {
   pkgs,
   lib,
+  nix-update-script,
   ...
 }:
 
@@ -72,6 +73,8 @@ pkgs.buildNpmPackage rec {
   npmBuildScript = "compile";
 
   dontCheckForBrokenSymlinks = true;
+
+  passthru.updateScript = nix-update-script { };
 
   meta = {
     description = "MCP server to expose VS Code editing features to an LLM for AI coding";

@@ -1,13 +1,13 @@
-{ pkgs, lib, ... }:
+{ pkgs, lib, nix-update-script, ... }:
 
 pkgs.buildNpmPackage rec {
   pname = "mcp-server-caldav";
-  version = "2.7.1";
+  version = "3.1.0";
   src = pkgs.fetchFromGitHub {
     owner = "dominik1001";
     repo = "caldav-mcp";
     rev = "v${version}";
-    hash = "sha256-k3I2lvYaTSp+37kPOZWu2i+RuMs6omE1O2KNhIL0nB0=";
+    hash = "sha256-ybc4vzh5cmES6IiAyZK8MmeEdJmtyOZ10Bkzsm823Jo=";
   };
 
   npmDeps = pkgs.importNpmLock {
@@ -29,6 +29,8 @@ pkgs.buildNpmPackage rec {
   '';
 
   dontCheckForBrokenSymlinks = true;
+
+  passthru.updateScript = nix-update-script { };
 
   meta = {
     description = "MCP server for CalDAV";
