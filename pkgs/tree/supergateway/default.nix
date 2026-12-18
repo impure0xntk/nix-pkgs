@@ -1,12 +1,12 @@
 { pkgs, lib, nix-update-script, ... }:
 pkgs.buildNpmPackage rec {
   pname = "supergateway";
-  version = "4.4.0";
+  version = "4.5.0";
   src = pkgs.fetchFromGitHub {
     owner = "supercorp-ai";
     repo = "supergateway";
     rev = "v${version}";
-    hash = "sha256-EEtP3crqw5YRAXYxcNMzeYWA2BJC2QKer9Jgxrxt0f0=";
+    hash = "sha256-FZ3NoCmKvN3svPJDDYc5farJLDcM5OcamIFcpXZn8PM=";
   };
   npmDeps = pkgs.importNpmLock {
     package = lib.importJSON "${src}/package.json";
