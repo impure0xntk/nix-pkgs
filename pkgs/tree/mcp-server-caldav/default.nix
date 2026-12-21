@@ -2,12 +2,12 @@
 
 pkgs.buildNpmPackage rec {
   pname = "mcp-server-caldav";
-  version = "3.1.0";
+  version = "3.1.1";
   src = pkgs.fetchFromGitHub {
     owner = "dominik1001";
     repo = "caldav-mcp";
     rev = "v${version}";
-    hash = "sha256-ybc4vzh5cmES6IiAyZK8MmeEdJmtyOZ10Bkzsm823Jo=";
+    hash = "sha256-HDsYKCvloqHpKcZ6dTmw3NVHX4UPLGTiLLtpEHyyEjE=";
   };
 
   npmDeps = pkgs.importNpmLock {

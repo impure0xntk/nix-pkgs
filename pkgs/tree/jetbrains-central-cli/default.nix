@@ -21,7 +21,7 @@
 
 let
   system = stdenvNoCC.hostPlatform.system;
-  version = "1.11.0";
+  version = "2.13.0";
 
   # Upstream path is {prog}/{version}/{prog}_{version}_linux_{arch}.tar.gz,
   # where the arch string is JetBrains' own (uname -m verbatim) and there is no
@@ -31,11 +31,11 @@ let
   urls = {
     x86_64-linux = {
       url = "${baseUrl}/central_${version}_linux_x86_64.tar.gz";
-      hash = "sha256-6lJyGgVdlgmLXQFFdHETCaXVPzjy1LCIouKClkG/e0U=";
+      hash = "sha256-ruGzr70QtdUTRoVGx0m6n9k7yiHyjXUxTeKYDwg3Kdo=";
     };
     aarch64-linux = {
       url = "${baseUrl}/central_${version}_linux_arm64.tar.gz";
-      hash = "sha256-W9MaY1aO7GJEO3mPmJe6WAcfeIQ8hyYU1HS07n9+Uag=";
+      hash = "sha256-JVXpM4ggRCEvkJHXyBRIAj7FsOqdHjSLYTM75d5b3mo=";
     };
   };
 in
@@ -81,7 +81,7 @@ stdenvNoCC.mkDerivation {
 import pathlib, re, sys
 f, arch, sri = sys.argv[1], sys.argv[2], sys.argv[3]
 t = pathlib.Path(f).read_text()
-pat = re.compile(r"(" + re.escape(arch) + r" = \{[^}]*?hash = \")sha256-[A-Za-z0-9+/]+=")
+pat = re.compile(r"(" + re.escape(arch) + r" = \{.*?hash = \")sha256-[A-Za-z0-9+/]+=", re.DOTALL)
 t2, n = pat.subn(r"\g<1>" + sri + '"', t, count=1)
 assert n == 1, f"hash line not found: {arch}"
 pathlib.Path(f).write_text(t2)

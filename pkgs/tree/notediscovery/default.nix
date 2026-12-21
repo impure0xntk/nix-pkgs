@@ -6,13 +6,13 @@
 let
   python = pkgs.unstable.python3;
   pythonPkgs = python.pkgs;
-  version = "0.36.5";
+  version = "0.37.0";
 
   src = pkgs.fetchFromGitHub {
     owner = "gamosoft";
     repo = "NoteDiscovery";
     rev = "v${version}";
-    hash = "sha256-itgikMthTJHUW2m3/GRch2KBObhQfAV7aYOMVi+FxLM=";
+    hash = "sha256-eQQV74Q+oJ8V8cWPIKG6AnZoJQcjuu849CQIfSbRkBU=";
   };
 
   # The web UI pulls its browser libraries from CDNs at runtime upstream.

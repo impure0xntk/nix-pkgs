@@ -6,20 +6,20 @@
 }:
 pkgs.stdenv.mkDerivation rec {
   pname = "mcp-server-investor-agent";
-  version = "3.0.0";
+  version = "0-unstable-2026-12-19";
 
   src = pkgs.fetchFromGitHub {
     owner = "ferdousbhai";
     repo = "investor-agent";
-    rev = "d8deb4ea4eb61f964858a2f5ca027e34aa68ace2"; # 2026-12-11
-    hash = "sha256-xflUL7zoiGv21D3JkAfM8+RthW1AUGJpsRhXEpC9BmE=";
+    rev = "2b8f58238eec0904df136b960a4ee4756dd2d21a"; # 2026-12-19
+    hash = "sha256-7c+6zTtGXwjf/RLPRHnVvjYLiDU30teXJvK+JNOIh+8=";
   };
   pnpm = pkgs.pnpm_11;
 
   pnpmDeps = pkgs.fetchPnpmDeps {
     inherit pname version src pnpm;
     fetcherVersion = 4;
-    hash = "sha256-x3iPrNnE09yBAFU7XhCrWThFSXLZsdKiqwO9ycLNyQg=";
+    hash = "sha256-aN97/qa/8Wwxv4/ODhjYSO3MWHP76VtWS8pYLOqLcgY=";
   };
 
   nativeBuildInputs = with pkgs; [
@@ -66,7 +66,7 @@ pkgs.stdenv.mkDerivation rec {
     sed -i "s/version = \"$old\"/version = \"$newver\"/" "$file"
     sed -i "s/rev = \"$cur\"/rev = \"$latest\"/" "$file"
     url="https://github.com/ferdousbhai/investor-agent/archive/$latest.tar.gz"
-    h="$(nix-prefetch-url "$url")"
+    h="$(nix-prefetch-url --unpack "$url")"
     sri="$(nix hash to-sri --type sha256 "$h")"
     python3 - "$file" "$sri" <<'PYEOF'
 import pathlib, re, sys

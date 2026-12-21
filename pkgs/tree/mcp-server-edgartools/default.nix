@@ -7,12 +7,12 @@
   pythonRev = pkgs.multiverse.revOf "python3" "3.14.7";
   pythonPkgs = (pkgs.multiverse.at pythonRev).python3Packages;
 
-  version = "6.6.0";
+  version = "6.7.0";
   src = pkgs.fetchFromGitHub {
     owner = "dgunning";
     repo = "edgartools";
     rev = "v${version}";
-    hash = "sha256-3XAxQFNic+dUme0ZkgqhI0AMTsGHugnW8st8rDcowxk=";
+    hash = "sha256-lxl+Zm/SekvJg521N5mXMFpWNY5WMFyXZfBsLfndetw=";
   };
 
   # Not in nixpkgs.
