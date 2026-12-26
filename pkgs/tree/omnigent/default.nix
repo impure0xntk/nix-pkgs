@@ -207,10 +207,6 @@ py.buildPythonPackage {
   # McpError to MCPError. Omnigent 0.27.0 still uses the old names in its
   # tool MCP client.
   postInstall = ''
-    patch -p1 --batch --forward --fuzz=0 --no-backup-if-mismatch \
-      -d "$out/${pkgs.python312.sitePackages}" \
-      < ${./patches/codex-model-catalog-url.patch}
-
     mcpFile="$(find "$out" -path '*omnigent/tools/mcp.py' -print -quit)";
     substituteInPlace "$mcpFile" \
       --replace 'streamablehttp_client' 'streamable_http_client' \
