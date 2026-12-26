@@ -1,0 +1,275 @@
+diff --git a/omnigent/onboarding/provider_config.py b/omnigent/onboarding/provider_config.py
+--- a/omnigent/onboarding/provider_config.py
++++ b/omnigent/onboarding/provider_config.py
+@@ -311,6 +311,10 @@
+     :param wire_api: Wire protocol for the ``openai`` family —
+         ``"responses"`` or ``"chat"``. ``None`` lets the consuming harness
+         pick its own default. Ignored for the ``anthropic`` family.
++    :param model_catalog_url: Optional URL serving Codex's model catalog for
++        the ``openai`` family, e.g. LiteLLM's ``<base>/v1/models``. ``None``
++        lets Codex fall back to its bundled catalog. Ignored for the
++        ``anthropic`` family.
+     :param models: Map of role/tier to model id, with an optional
+         ``default`` key consulted when the spec declares no model, e.g.
+         ``{"default": "gpt-4o", "opus": "claude-opus-4"}``.
+@@ -334,6 +338,7 @@
+     api_key_ref: str | None = None
+     auth_command: str | None = None
+     wire_api: str | None = None
++    model_catalog_url: str | None = None
+     models: dict[str, str] = field(default_factory=dict)
+     pricing: ModelPricingConfig | None = None
+     context_window: int | None = None
+@@ -727,6 +732,16 @@
+             code=ErrorCode.INVALID_INPUT,
+         )
+ 
++    model_catalog_url_raw = raw.get("model_catalog_url")
++    model_catalog_url: str | None = None
++    if model_catalog_url_raw is not None:
++        if not isinstance(model_catalog_url_raw, str) or not model_catalog_url_raw.strip():
++            raise OmnigentError(
++                f"{prefix}.model_catalog_url must be a non-empty string.",
++                code=ErrorCode.INVALID_INPUT,
++            )
++        model_catalog_url = model_catalog_url_raw
++
+     # Exactly one of {api_key, api_key_ref, auth_command} must be set.
+     api_key_raw = raw.get("api_key")
+     api_key_ref_raw = raw.get("api_key_ref")
+@@ -846,6 +861,7 @@
+         api_key_ref=api_key_ref,
+         auth_command=auth_command,
+         wire_api=wire_api,
++        model_catalog_url=model_catalog_url,
+         models=models,
+         pricing=pricing,
+         context_window=context_window,
+diff --git a/omnigent/inner/codex_executor.py b/omnigent/inner/codex_executor.py
+--- a/omnigent/inner/codex_executor.py
++++ b/omnigent/inner/codex_executor.py
+@@ -2786,6 +2786,7 @@
+     base_url: str,
+     auth_command: str,
+     wire_api: str,
++    model_catalog_url: str | None = None,
+ ) -> list[str]:
+     """Return Codex config overrides routing through a generic provider.
+ 
+@@ -2809,6 +2810,10 @@
+         no longer supported``), so a ``"chat"`` value is coerced to
+         ``"responses"`` — the only wire codex still speaks — before being
+         emitted. See the inline note for the OpenRouter caveat.
++    :param model_catalog_url: Optional Codex model-catalog URL, e.g.
++        LiteLLM's ``/v1/models``. Emitted as ``model_catalog_url`` on the
++        generated provider so Codex's picker lists the gateway's models.
++        ``None`` leaves Codex on its bundled catalog.
+     :returns: Codex TOML-fragment override strings.
+     """
+     provider_name = "omnigent_provider"
+@@ -2823,6 +2828,9 @@
+     # request time against a config codex can at least load, instead of failing
+     # to start at all.
+     effective_wire_api = "responses" if wire_api == "chat" else wire_api
++    catalog_field = (
++        f",model_catalog_url={json.dumps(model_catalog_url)}" if model_catalog_url else ""
++    )
+     overrides: list[str] = []
+     if model:
+         overrides.append(f"model={json.dumps(model)}")
+@@ -2836,7 +2844,7 @@
+         f"timeout_ms={_GATEWAY_AUTH_TIMEOUT_MS},"
+         f"refresh_interval_ms={_GATEWAY_AUTH_REFRESH_MS}"
+         "},"
+-        f'wire_api="{effective_wire_api}"}}'
++        f'wire_api="{effective_wire_api}"{catalog_field}}}'
+     )
+     return overrides
+ 
+diff --git a/omnigent/harnesses/codex_native/app_server.py b/omnigent/harnesses/codex_native/app_server.py
+--- a/omnigent/harnesses/codex_native/app_server.py
++++ b/omnigent/harnesses/codex_native/app_server.py
+@@ -2148,6 +2148,65 @@
+     return marked
+ 
+ 
++def codex_model_rows_with_configured(
++    rows: Iterable[_JsonObject] | None, configured_models: Iterable[str]
++) -> list[_JsonObject]:
++    """Expose provider-configured models Codex omits from its ``model/list``.
++
++    A ``model_catalog_url`` only lists the gateway's served ids; a provider
++    may declare additional aliases (e.g. ``my/free-fast``) Omnigent pins by
++    name. Append those as visible rows so the picker offers them and
++    launch-time validation accepts a switch to them. Existing rows win,
++    comparing with Codex's case/prefix/dot folding to avoid duplicates.
++
++    :param rows: Raw ``model/list`` rows, or ``None``.
++    :param configured_models: Model ids configured for the launch's provider.
++    :returns: A new list with missing configured models appended as visible
++        ``model/list``-shaped rows.
++    """
++    from omnigent.models.codex_model_vocabulary import comparable_model_id
++
++    listed = [dict(row) for row in (rows or ())]
++    seen = {
++        comparable_model_id(spelling)
++        for row in listed
++        for spelling in (row.get("id"), row.get("model"))
++        if isinstance(spelling, str) and spelling.strip()
++    }
++    for model_id in configured_models:
++        cleaned = model_id.strip()
++        if not cleaned:
++            continue
++        key = comparable_model_id(cleaned)
++        if key in seen:
++            continue
++        seen.add(key)
++        listed.append(
++            {
++                "id": cleaned,
++                "model": cleaned,
++                "upgrade": None,
++                "upgradeInfo": None,
++                "availabilityNux": None,
++                "displayName": cleaned,
++                "description": "",
++                "modelSpecialty": None,
++                "hidden": False,
++                "supportedReasoningEfforts": [],
++                "defaultReasoningEffort": "none",
++                "inputModalities": ["text"],
++                "supportsPersonality": False,
++                "multiAgentVersion": None,
++                "additionalSpeedTiers": [],
++                "serviceTiers": [],
++                "defaultServiceTier": None,
++                "availableAccessPrograms": None,
++                "isDefault": False,
++            }
++        )
++    return listed
++
++
+ async def probe_codex_model_options(
+     *, codex_path: str | None = None, launch: NativeCodexLaunch | None = None
+ ) -> list[_JsonObject]:
+@@ -2197,7 +2256,9 @@
+         rows = await list_codex_model_options(client)
+         if pinned_model is None:
+             pinned_model = await _read_codex_probe_default(client)
+-    return mark_launch_default(rows, pinned_model)
++    return mark_launch_default(
++        codex_model_rows_with_configured(rows, launch.configured_models), pinned_model
++    )
+ 
+ 
+ async def prepare_codex_provider_config(
+@@ -2333,6 +2394,7 @@
+         (launch.profile, (profile_host or "").rstrip("/")) if launch.profile is not None else None,
+         launch.model,
+         tuple(launch.config_overrides),
++        launch.configured_models,
+         binary_identity(codex_path or _find_codex_cli()),
+     )
+ 
+@@ -2347,7 +2409,7 @@
+     rows = model_catalog_store.read_catalog("codex-native", fingerprint)
+     if rows is None or model_catalog_store.catalog_is_stale("codex-native", fingerprint):
+         return None
+-    return rows
++    return codex_model_rows_with_configured(rows, launch.configured_models)
+ 
+ 
+ async def _codex_launch_catalog(
+@@ -2503,7 +2565,12 @@
+     # Read staleness before the fetch can start a background probe.
+     stale = await codex_launch_catalog_is_stale(codex_path=codex_path, launch=launch)
+     stored = await codex_launch_catalog(codex_path=codex_path, launch=launch)
+-    return CodexLaunchModels(rows=stored, stale=stale) if stored else None
++    if not stored:
++        return None
++    return CodexLaunchModels(
++        rows=codex_model_rows_with_configured(stored, launch.configured_models),
++        stale=stale,
++    )
+ 
+ 
+ def _backfill_lease_is_running(db_path: Path) -> bool:
+@@ -4708,6 +4775,9 @@
+         on the sign-in screen and never start a thread on its own. Lets a
+         headless caller fail the turn fast with an actionable error instead
+         of burning the thread-start timeout.
++    :param configured_models: Model ids the provider's ``models`` map declares
++        that Codex's ``model/list`` can omit (router aliases, for example).
++        Merged into the rows the picker offers and launch validation reads.
+     """
+ 
+     config_overrides: list[str]
+@@ -4715,6 +4785,7 @@
+     profile: str | None
+     summary: str = ""
+     login_required: bool = False
++    configured_models: tuple[str, ...] = ()
+ 
+ 
+ _MODEL_PROVIDER_OVERRIDE_PREFIX = "model_provider="
+@@ -4964,18 +5035,25 @@
+     else:
+         # Serves openai but carries no usable credential.
+         return None
++    configured_models: dict[str, None] = {}
++    for candidate in family.models.values():
++        model_id = family.resolve_model_tier(candidate).strip()
++        if model_id:
++            configured_models[model_id] = None
+     pinned = model or family.default_model
+     overrides = _provider_codex_config_overrides(
+         model=pinned,
+         base_url=family.base_url,
+         auth_command=auth_command,
+         wire_api=family.wire_api or "responses",
++        model_catalog_url=family.model_catalog_url,
+     )
+     return NativeCodexLaunch(
+         config_overrides=overrides,
+         model=pinned,
+         profile=None,
+         summary=f"provider {entry.name!r} (model={pinned})",
++        configured_models=tuple(configured_models),
+     )
+ 
+ 
+diff --git a/omnigent/runner/native_controls.py b/omnigent/runner/native_controls.py
+--- a/omnigent/runner/native_controls.py
++++ b/omnigent/runner/native_controls.py
+@@ -985,8 +985,10 @@
+     ) -> list[_JsonObject]:
+         from omnigent.harnesses.codex_native.app_server import (
+             client_for_transport,
++            codex_model_rows_with_configured,
+             list_codex_model_options,
+             mark_launch_default,
++            resolve_native_codex_launch,
+         )
+         from omnigent.harnesses.codex_native.bridge import read_codex_home_config_model
+         from omnigent.runner.native.orchestration import _AUTO_CODEX_APP_SERVERS
+@@ -1026,6 +1028,17 @@
+         finally:
+             with contextlib.suppress(Exception):
+                 await codex_client.close()
++        try:
++            spec = await _resolve_session_agent_spec(conv_id)
++            launch = (
++                await asyncio.to_thread(resolve_native_codex_launch, model=None, spec=spec)
++                if spec is not None
++                else None
++            )
++            if launch is not None:
++                rows = codex_model_rows_with_configured(rows, launch.configured_models)
++        except Exception:
++            _logger.debug("Codex configured model merge skipped", exc_info=True)
+         active_model = await asyncio.to_thread(
+             read_codex_home_config_model,
+             Path(state.codex_home),
