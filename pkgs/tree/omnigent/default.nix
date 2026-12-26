@@ -119,6 +119,28 @@ let
   claudeAgentSdkNoCheck = noCheck py.claude-agent-sdk;
   openaiAgentsNoCheck = noCheck py.openai-agents;
 
+  githubCopilotSdk = py.buildPythonPackage rec {
+    pname = "github-copilot-sdk";
+    version = "1.0.35";
+    format = "wheel";
+    src = wheel "https://files.pythonhosted.org/packages/d6/1a/9da1f7dcf98bdbe842ce947e91aa16b597081b000d4c97be47073ba5d2a8/github_copilot_sdk-${version}-py3-none-any.whl" "sha256-oT8veR6FMeKY1+Kz4E0CMqELRcnNQDa82Dw9af2U8po=";
+    dependencies = with py; [
+      python-dateutil
+      pydantic
+      httpx
+    ];
+    # The SDK resolves COPILOT_CLI_PATH first; without it, it downloads the
+    # pinned Copilot runtime into the mutable user cache at first launch.
+    doCheck = false;
+    pythonImportsCheck = [ "copilot" ];
+    meta = {
+      description = "Python SDK for driving the GitHub Copilot CLI";
+      homepage = "https://github.com/microsoft/copilot-sdk";
+      license = lib.licenses.mit;
+      platforms = lib.platforms.linux;
+    };
+  };
+
   dependencyReplacements = {
     watchfiles = watchfilesNoCheck;
     fastapi = fastapiNoCheck;
@@ -308,6 +330,7 @@ py.buildPythonPackage {
       tiktoken
       opentelemetry-api
       claude-agent-sdk
+      githubCopilotSdk
       openai-agents
       pyjwt
       argon2-cffi
