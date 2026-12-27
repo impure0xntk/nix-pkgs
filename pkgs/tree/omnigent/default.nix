@@ -277,6 +277,12 @@ py.buildPythonPackage {
         if config_path.is_file():
             os.chmod(config_path, 0o600)'
 
+    # Upstream issue #16042 requests Copilot models in the launch picker;
+    # PR #16043 implements it with the Copilot SDK. This 0.27.0 wheel does
+    # not use that SDK for provider-backed Copilot, so list the configured
+    # gateway models via its /v1/models catalog.
+    patch -p1 -d "$out/${pkgs.python312.sitePackages}" < ${./patches/copilot-model-options.patch}
+
   '';
 
   postFixup = ''

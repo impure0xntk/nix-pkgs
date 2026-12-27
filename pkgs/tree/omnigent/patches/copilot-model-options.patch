@@ -1,0 +1,59 @@
+--- a/omnigent/host/connect.py
++++ b/omnigent/host/connect.py
+@@ -5392,6 +5392,34 @@
+             routable_models=[option["id"] for option in options],
+         )
+
++    def _copilot_provider_model_options(self) -> list[dict[str, object]] | None:
++        """List models for the provider selected by the Copilot backend config."""
++        try:
++            from omnigent.models.model_catalog import list_models_for_worker
++            from omnigent.onboarding.copilot_auth import copilot_selected_provider
++            from omnigent.spec.types import AgentSpec, ExecutorSpec, ProviderAuth
++
++            provider = copilot_selected_provider()
++            if provider is None:
++                return None
++            spec = AgentSpec(
++                spec_version=1,
++                name="copilot-prelaunch",
++                executor=ExecutorSpec(
++                    type="omnigent",
++                    config={"harness": "copilot"},
++                    auth=ProviderAuth(name=provider.name),
++                ),
++            )
++            listing = list_models_for_worker(spec, "openai-agents-sdk")
++        except Exception:  # noqa: BLE001 - model options are a best-effort preview
++            _logger.exception("Failed to resolve Copilot provider model options")
++            return None
++        if not listing.models:
++            _logger.warning("Copilot provider model listing is empty: %s", listing.note)
++            return None
++        return [{"id": model.id, "displayName": model.id} for model in listing.models]
++
+     async def _handle_model_options(
+         self,
+         frame: HostModelOptionsFrame,
+@@ -5537,6 +5565,21 @@
+                 ),
+                 routable_models=[model.id for model in listing.models],
+             )
++        if harness == "copilot":
++            models = self._copilot_provider_model_options()
++            if models is None:
++                return HostModelOptionsResultFrame(
++                    request_id=frame.request_id,
++                    status="failed",
++                    error="Copilot provider model options are unavailable",
++                )
++            return HostModelOptionsResultFrame(
++                request_id=frame.request_id,
++                status="ok",
++                models=with_source(models),
++                routable_models=[str(model["id"]) for model in models],
++            )
++
+         if harness != "claude-native":
+             return HostModelOptionsResultFrame(
+                 request_id=frame.request_id,
