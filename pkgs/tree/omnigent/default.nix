@@ -277,10 +277,19 @@ py.buildPythonPackage {
         if config_path.is_file():
             os.chmod(config_path, 0o600)'
 
-    # Upstream issue #16042 requests Copilot models in the launch picker;
-    # PR #16043 implements it with the Copilot SDK. This 0.27.0 wheel does
-    # not use that SDK for provider-backed Copilot, so list the configured
-    # gateway models via its /v1/models catalog.
+    # Seed the SDK Copilot picker row. Upstream documents Copilot as a custom
+    # agent (https://github.com/omnigent-ai/omnigent/issues/18751); the harness
+    # reads the host's provider config, so the bundled spec only names "copilot".
+    # The wheel is unpacked into site-packages, so use the same target dir as
+    # the model-options patch below.
+    patch -p1 -d "$out/${pkgs.python312.sitePackages}" < ${./patches/copilot-picker-agent.patch}
+
+    # Upstream issue https://github.com/omnigent-ai/omnigent/issues/16042
+    # requests Copilot models in the launch picker; PR
+    # https://github.com/omnigent-ai/omnigent/pull/16043 implements it with
+    # the Copilot SDK. This 0.27.0 wheel does not use that SDK for
+    # provider-backed Copilot, so list the configured gateway models via its
+    # /v1/models catalog.
     patch -p1 -d "$out/${pkgs.python312.sitePackages}" < ${./patches/copilot-model-options.patch}
 
   '';
