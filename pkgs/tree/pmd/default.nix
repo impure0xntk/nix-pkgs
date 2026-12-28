@@ -2,7 +2,7 @@
 { pkgs, prev, jre, writeShellScript, ... }:
 prev.pmd.overrideAttrs(old: rec { # check support java version. In NixOS 25.05, supports java 20.
   # https://github.com/NixOS/nixpkgs/issues/381499#issue-2848786108
-  version = "7.30.0";
+  version = "7.31.0";
   passthru.updateScript = writeShellScript "update-pmd" ''
     set -euo pipefail
     file="''${UPDATE_NIX_FILENAME:-pkgs/tree/pmd/default.nix}"
@@ -28,7 +28,7 @@ PYEOF
   '';
   src = pkgs.fetchurl {
     url = "https://github.com/pmd/pmd/releases/download/pmd_releases/${version}/pmd-dist-${version}-bin.zip";
-    hash = "sha256-FPvzTby1HoleJ8M4mM1tfp0CixzCKuI6XosQD3U4RG4=";
+    hash = "sha256-u/+j1552r4B5ssh570fR3/CD9CsVOE0ItUsVJjwHeSU=";
   };
   # Now for only IDE, so subcommands like cpd, etc.. cannot use.
   # If you want to use them, call makeWrapper as old,

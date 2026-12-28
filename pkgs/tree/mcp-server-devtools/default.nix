@@ -8,15 +8,19 @@
 let
   package = pkgs.unstable.buildGo127Module (self: rec {
     pname = "mcp-server-devtools";
-    version = "0.59.136";
+    version = "0.59.141";
 
     src = pkgs.fetchFromGitHub {
       owner = "sammcj";
       repo = "mcp-devtools";
       tag = "v${version}";
-      hash = "sha256-0eDNGvg2mi/+id6pZKl3f25szQxde6m1PHUE6G7xgS0=";
+      hash = "sha256-qF3m2hMUiPCtCgKmp6DigkUmonN0HgrwzDvWjGW8jgQ=";
     };
-    vendorHash = "sha256-nQMlwSHETD243B2uZqnjn+FQKBmEEJHy+A3BjlHO/3w=";
+    vendorHash = "sha256-Pe8kU41JvkjrX8xuKwhVxXnP2B04hYiPF9QbFgO5Lt4=";
+
+    postPatch = ''
+      substituteInPlace go.mod --replace "go 1.27.5" "go 1.27.4"
+    '';
 
     # tests/benchmarks build failure workaround
     preBuild = ''
