@@ -295,15 +295,42 @@ py.buildPythonPackage {
   '';
 
   postFixup = ''
-        # The launcher starts with the build interpreter and adds the package
-        # environment via site.addsitedir. Child processes use sys.executable
-        # directly, so export the same paths as PYTHONPATH to keep them importable.
-        pythonPath="$(grep -o "/nix/store/[^']*/lib/python3.12/site-packages" "$out/bin/.omnigent-wrapped" | sort -u | paste -sd: -)"
-        for wrapper in "$out/bin/omnigent" "$out/bin/omni"; do
-          substituteInPlace "$wrapper" \
-            --replace-fail 'exec -a "$0"' "export PYTHONPATH=\"$pythonPath\"
+    # The launcher adds the package environment via site.addsitedir. Child
+    # processes call sys.executable with -I, which ignores PYTHONPATH, and
+    # runner-spawned agents do not inherit it. Provide a Python wrapper that
+    # restores the site-packages and maps -I to -P so cwd stays off sys.path
+    # while the explicit PYTHONPATH still applies.
+    pythonPath="$(grep -o "/nix/store/[^']*/lib/python3.12/site-packages" "$out/bin/.omnigent-wrapped" | sort -u | paste -sd: -)"
+    mkdir -p "$out/lib/omnigent-python"
+    cat > "$out/bin/omnigent-python" <<'EOF'
+    #!@shell@
+    export PYTHONNOUSERSITE='true'
+    export PYTHONPATH='@pythonPath@'
+    args=()
+    for arg in "$@"; do
+      case "$arg" in
+        -I) args+=(-P) ;;
+        *) args+=("$arg") ;;
+      esac
+    done
+    exec '@python@' "''${args[@]}"
+    EOF
+    chmod +x "$out/bin/omnigent-python"
+    cat > "$out/lib/omnigent-python/sitecustomize.py" <<'EOF'
+    import sys
+    sys.executable = '@pythonWrapper@'
+    EOF
+    substituteInPlace "$out/bin/omnigent-python" \
+      --replace-fail '@shell@' '${pkgs.runtimeShell}' \
+      --replace-fail '@pythonPath@' "$out/lib/omnigent-python:$pythonPath" \
+      --replace-fail '@python@' '${pkgs.python312}/bin/python3.12'
+    substituteInPlace "$out/lib/omnigent-python/sitecustomize.py" \
+      --replace-fail '@pythonWrapper@' "$out/bin/omnigent-python"
+    for wrapper in "$out/bin/omnigent" "$out/bin/omni"; do
+      substituteInPlace "$wrapper" \
+      --replace-fail 'exec -a "$0"' "export PYTHONPATH='$out/lib/omnigent-python:$pythonPath'
     exec -a \"\$0\""
-        done
+    done
   '';
 
   dependencies = replaceDeps dependencyReplacements (
