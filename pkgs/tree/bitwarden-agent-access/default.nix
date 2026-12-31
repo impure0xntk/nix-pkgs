@@ -1,4 +1,9 @@
-{ pkgs, lib, ... }:
+{
+  pkgs,
+  lib,
+  nix-update-script,
+  ...
+}:
 pkgs.rustPlatform.buildRustPackage (finalAttrs: {
   pname = "bitwarden-agent-access";
   version = "0.11.0";
@@ -31,6 +36,10 @@ pkgs.rustPlatform.buildRustPackage (finalAttrs: {
   buildInputs = with pkgs; [
     openssl
   ];
+
+  # Standard nix-update: upstream tags releases as vX.Y.Z, and cargoLock
+  # reads the lockfile from src, so only version and src hash need bumping.
+  passthru.updateScript = nix-update-script { };
 
   meta = {
     description = "Agent Access CLI (aac): scoped credential delivery to AI agents over an end-to-end encrypted tunnel";
