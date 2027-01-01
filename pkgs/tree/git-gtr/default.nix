@@ -1,21 +1,21 @@
 {
   pkgs,
   lib,
+  nix-update-script,
   ...
 }:
-let
-  rev = "18c0b1b8ce3ff75726d7832bc8e59b6d21543596";
-in
-pkgs.stdenvNoCC.mkDerivation {
+pkgs.stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "git-gtr";
-  version = "2.0.0-${rev}";
+  version = "3.3.1";
 
   src = pkgs.fetchFromGitHub {
     owner = "coderabbitai";
     repo = "git-worktree-runner";
-    inherit rev;
-    hash = "sha256-u2UNjVFtOY2Lb8USOxoUqG1+C2Oe+qboeZRDEGhFj3E=";
+    rev = "v${finalAttrs.version}";
+    hash = "sha256-mMMAVPCfWfaIMIwd/DbSDGshITnuirlFz4DxE6wEM9k=";
   };
+
+  passthru.updateScript = nix-update-script { };
 
   nativeBuildInputs = with pkgs; [ makeWrapper ];
 
@@ -49,4 +49,4 @@ pkgs.stdenvNoCC.mkDerivation {
     license = lib.licenses.asl20;
     mainProgram = "git-gtr";
   };
-}
+})

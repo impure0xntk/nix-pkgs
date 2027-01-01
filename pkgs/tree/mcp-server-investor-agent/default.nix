@@ -6,13 +6,13 @@
 }:
 pkgs.stdenv.mkDerivation rec {
   pname = "mcp-server-investor-agent";
-  version = "0-unstable-2026-12-19";
+  version = "0-unstable-2026-12-30";
 
   src = pkgs.fetchFromGitHub {
     owner = "ferdousbhai";
     repo = "investor-agent";
-    rev = "265eb35cae9f0a78c0c1a17e60f82900fb146efc"; # 2026-12-19
-    hash = "sha256-y5VxxvY6fIfg7hSyELi5TvKidB98zLjsN9vKcBQwjDE=";
+    rev = "6140f945d87b3520660f54bd339efe3d66d89334"; # 2026-12-30
+    hash = "sha256-pDFgliyNzNe8+hY/qVgewPKluD2SD7ebun79NqPEOtQ=";
   };
   pnpm = pkgs.pnpm_11;
 
@@ -24,7 +24,7 @@ pkgs.stdenv.mkDerivation rec {
       pnpm
       ;
     fetcherVersion = 4;
-    hash = "sha256-e6a0k64Oa68PqfXAe/50IkpW7wqz9VrUmziPjcZtLKY=";
+    hash = "sha256-0rUAbMXAt8USQ6EhDn91ARn6r0WBS54vudLs6GuPvl8=";
   };
 
   nativeBuildInputs = with pkgs; [

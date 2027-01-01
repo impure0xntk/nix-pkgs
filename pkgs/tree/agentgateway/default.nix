@@ -15,16 +15,16 @@
 }:
 
 let
-  version = "1.8.1";
+  version = "1.9.0";
   baseUrl = "https://github.com/agentgateway/agentgateway/releases/download/v${version}";
   urls = {
     x86_64-linux = {
       url = "${baseUrl}/agentgateway-linux-amd64";
-      hash = "sha256-ae0RnXlLdy6uq4TnOEBDqFV8OzNsehmIKErWglSbsZE=";
+      hash = "sha256-cRbL8AlfFC7TxhSuqA+2c4yRcJcDgoL8MLDjBlTXxyw=";
     };
     aarch64-linux = {
       url = "${baseUrl}/agentgateway-linux-arm64";
-      hash = "sha256-yAZVhZZHRARoZ5+TZEUDhgrCMgFuvaVzZNtXz8IsSl4=";
+      hash = "sha256-fusq5c03PgGgHez/g3IZEBHOy96RNLYzJaQyRrakKoo=";
     };
   };
   system = stdenvNoCC.hostPlatform.system;

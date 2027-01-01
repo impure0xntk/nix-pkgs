@@ -11,12 +11,12 @@ let
   pythonRev = pkgs.multiverse.revOf "python3" "3.14.7";
   pythonPkgs = (pkgs.multiverse.at pythonRev).python3Packages;
 
-  version = "0.8.3";
+  version = "0.8.5";
   src = pkgs.fetchFromGitHub {
     owner = "blazickjp";
     repo = "arxiv-mcp-server";
     rev = "v${version}";
-    hash = "sha256-oAMaIbre7EkRX0loXayIwwiY91+gpBFhXM6PCFBALAQ=";
+    hash = "sha256-piqKRLnNOUtwbJoS/qN5lqZn1yrZ42uJ5SSuIYg4XkI=";
   };
 
   arxiv = pythonPkgs.arxiv.overridePythonAttrs (old: {
