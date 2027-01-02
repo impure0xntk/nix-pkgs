@@ -40,13 +40,13 @@ let
     ];
   };
 
-  version = "0.46.0";
+  version = "0.47.0";
 
   src = pkgs.fetchFromGitHub {
     owner = "headroomlabs-ai";
     repo = "headroom";
     rev = "v${version}";
-    hash = "sha256-qECM4aUQc9BS2hzwt5oXf9nyNccXfd9y3UmNSD64Z2g=";
+    hash = "sha256-XQp3Fm7uNpjTBsPSejGJJHmUbCFWV5aL1yfe71gXILo=";
   };
 
   doCheck = false;
@@ -108,7 +108,7 @@ let
 
       cargoDeps = pkgs.unstable.rustPlatform.fetchCargoVendor {
         inherit pname version src;
-        hash = "sha256-F0eNPLA6d87nNi8iU73Yt+AU5r6xlcBMeyB0yJtiZVQ=";
+        hash = "sha256-g+A976FsVWCx21eAYZpIbG0KsTsv4hsg+MOkfHDrEtY=";
       };
 
       # nixpkgs-unstable pins are behind upstream floors; relax
@@ -116,8 +116,8 @@ let
         substituteInPlace pyproject.toml \
           --replace 'opentelemetry-api>=1.45.2' 'opentelemetry-api>=1.0' \
           --replace 'tomlkit>=0.15.2,<1.0' 'tomlkit>=0.15' \
-          --replace 'filelock>=4.2.1' 'filelock>=3.0' \
-          --replace 'click>=8.3.3' 'click>=8.0' \
+          --replace 'filelock>=4.3.0' 'filelock>=3.0' \
+          --replace 'litellm>=1.114.2,<2.0' 'litellm>=1.0,<2.0' \
           --replace 'click>=8.5.0' 'click>=8.0'
       '';
     };

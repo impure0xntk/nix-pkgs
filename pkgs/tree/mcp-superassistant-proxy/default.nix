@@ -7,11 +7,11 @@
 
 pkgs.buildNpmPackage rec {
   pname = "mcp-superassistant-proxy";
-  version = "0.1.9";
+  version = "0.1.10";
 
   src = pkgs.fetchurl {
     url = "https://registry.npmjs.org/@srbhptl39/mcp-superassistant-proxy/-/mcp-superassistant-proxy-${version}.tgz";
-    hash = "sha256-ucrfgb4+06caA8s1wW9wD36eDyQGUBNljhMWvZv+2K8=";
+    hash = "sha256-D1oXZPnqnl6d/06jFu5pC4PGEZ3M/PaghFXU0Phc/MQ=";
   };
 
   sourceRoot = "package";

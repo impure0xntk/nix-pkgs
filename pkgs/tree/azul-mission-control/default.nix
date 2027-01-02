@@ -4,7 +4,7 @@
   tunedJavaArgs,
   ... }:
 let
-  version = "9.1.0.25";
+  version = "9.1.2.47";
   nameFull = "zmc${version}-ca-linux_x64";
   jvmArgs = lib.concatStringsSep " " tunedJavaArgs;
 in pkgs.stdenv.mkDerivation {
@@ -12,13 +12,13 @@ in pkgs.stdenv.mkDerivation {
   inherit version;
   src = pkgs.fetchzip {
     url = "https://cdn.azul.com/zmc/bin/${nameFull}.tar.gz";
-    hash = "sha256-jJVDiGDIoNn9zVxLlWJBf/bnx8PCiFPFK3dUGLBZb+A=";
+    hash = "sha256-62e1sFVuV6u4R+iEiApdtXxgQ/7HezC02u4P1QzpDZI=";
   };
   buildInputs = [ jdk ];
   nativeBuildInputs = [pkgs.makeWrapper];
   installPhase = ''
-    mkdir -p $out
-    cp -r "$src/Azul Mission Control" $out/bin
+    mkdir -p $out/bin
+    tar -C "$src/Azul Mission Control" -cf - . | tar -C $out/bin --no-same-owner --mode='u+rwX,go+rX' -xf -
   '';
   preFixup = ''
     patchelf \
